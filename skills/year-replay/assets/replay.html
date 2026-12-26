@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Year Replay</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#start"><i></i>Year Replay</a>
+  <div class="bar"><span id="stamp" class="mono"></span><button class="ink" id="share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11v6h12v-6M10 13V3M5 8l5-5 5 5"/></svg><span data-i="share"></span></button></div>
+</header>
+<main id="start">
+  <section id="cover">
+    <div class="intro">
+      <div class="mono redline"><b></b><span id="edition"></span></div>
+      <h1><span id="h1"></span><span id="h2"></span></h1>
+      <p id="deck"></p>
+      <a class="play" href="#stories"><i></i><span data-i="play"></span></a>
+    </div>
+    <div class="art">
+      <button id="flip" aria-label="Flip cassette"><canvas width="1640" height="1040" id="tape"></canvas></button>
+      <div class="hint"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 10a8 8 0 0 1 14-4l2 3m-5-1 5 1V3M19 12a8 8 0 0 1-14 4l-2-3m5 1-5-1v6"/></svg><span data-i="flip"></span></div>
+    </div>
+  </section>
+  <section class="strip">
+    <div><strong id="days"></strong><span data-i="days"></span></div>
+    <div><strong id="count"></strong><span data-i="count"></span></div>
+    <div><strong id="span"></strong><span data-i="span"></span></div>
+    <a href="#rhythm" id="wave" aria-label="Monthly chart"></a>
+  </section>
+  <section class="chapter" id="stories">
+    <div class="heading"><h2 data-i="stories"></h2><span class="mono">SIDE A &nbsp; / &nbsp; <span id="n"></span></span></div>
+    <div id="player">
+      <nav id="list"></nav>
+      <article aria-live="polite">
+        <div class="mono redline"><b></b><span id="which"></span></div>
+        <h3 id="name"></h3><p id="body"></p>
+        <details id="notes"><summary data-i="notes"></summary><div id="quotes"></div></details>
+        <div id="controls"><button id="prev" aria-label="Previous">←</button><div id="progress"></div><button id="next" class="ink"><span id="nextlabel"></span> &nbsp; →</button></div>
+      </article>
+    </div>
+  </section>
+  <section class="chapter" id="rhythm">
+    <div class="heading"><h2 data-i="rhythm"></h2><span class="mono">SIDE B &nbsp; / &nbsp; 12 MO</span></div>
+    <div class="twocol">
+      <div><h3 id="peak"></h3><div id="bars"></div><small id="range"></small></div>
+      <div id="phrase"><div class="mono" id="pname"></div><h3 id="echo"></h3><p id="fact"></p><button class="ink" id="share2" data-i="share"></button></div>
+    </div>
+    <details id="scope"><summary data-i="scope"></summary><p id="method"></p></details>
+  </section>
+</main>
+<footer><span class="logo"><i></i>Year Replay</span><span id="privacy"></span></footer>
+<dialog id="dialog" aria-labelledby="dtitle">
+  <div class="heading"><h3 id="dtitle" data-i="share"></h3><button id="close" aria-label="Close">×</button></div>
+  <canvas id="card" width="1600" height="1000"></canvas>
+  <label><input type="checkbox" id="reveal"><span data-i="reveal"></span></label>
+  <p id="warning"></p>
+  <div class="actions"><button class="ink" id="save" data-i="save"></button><button data-i="copy" id="copy"></button></div>
+  <textarea id="caption" readonly hidden></textarea><small role="status" id="status"></small>
+</dialog>
+<noscript>请用启用了 JavaScript 的浏览器打开本地文件。Open this file in a browser with JavaScript enabled.</noscript>
+<script type="application/json" id="data">__REPLAY_DATA__</script>
+<script>__TAPE__
+__PLAYER__</script>
+</body>
+</html>

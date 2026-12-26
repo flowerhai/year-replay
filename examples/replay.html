@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Year Replay</title>
+<style>*{box-sizing:border-box} :root{--black:#171b23;--red:#ee481e;--paper:#f7f3e9;--blue:#254ac9;--line:#c3c1b8;--quiet:#565b62}
+html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{color:var(--black);background-color:var(--paper);background-image:radial-gradient(#74623e13 .7px,transparent .9px);background-size:5px 5px;margin:0 auto;width:min(88%,1240px);font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,a,summary,input{touch-action:manipulation}button,summary,label{cursor:pointer}button{background:transparent;color:inherit;border:none;font:inherit;font-weight:650}
+button,a.play{transition:transform .22s}button:hover,a.play:hover{transform:translateY(-2px)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
+header,footer,.bar,.logo,.heading,.hint,.redline,#controls,.actions,label{display:flex;align-items:center}
+header,footer,.heading{justify-content:space-between}
+header{height:94px;border-bottom:1.5px solid var(--black)}
+.logo{font-size:clamp(20px,2vw,30px);letter-spacing:-1.25px;font-weight:850;gap:10px;white-space:nowrap}
+.logo i,.logo i:after,.play i{display:inline-block;width:0;height:0;border-style:solid;border-color:transparent transparent transparent var(--red);border-width:.395em 0 .395em .54em}
+.logo i{margin-right:.51em;position:relative}.logo i:after{content:"";position:absolute;top:-.395em;left:-.01em}
+.mono,#bars,#wave,#progress,small{font:600 12px/1.4 "SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.07em}
+.bar{gap:28px}.ink,.play,#copy,#prev{border-radius:100px;padding:12px 22px;color:#fff;background:var(--black);display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:650}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#cover{display:grid;grid-template-columns:48% 52%;align-items:center;padding:clamp(65px,6vw,94px) 0}
+.intro{position:relative;z-index:1}.redline{gap:10px;letter-spacing:.11em}.redline b{width:10px;height:10px;background:var(--red);border-radius:50%}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere;text-wrap:pretty}
+h1{font-size:var(--headline,clamp(66px,6.6vw,96px));font-weight:900;line-height:1.15;letter-spacing:-.063em;margin:29px 0 23px -0.045em}
+h1 span{display:block}#h2{color:var(--red)}
+#deck{max-width:25em;width:94%;font-size:clamp(17px,1.44vw,21px);line-height:1.75;color:#393d43}
+.play{background:var(--red);padding:16px 29px;margin-top:34px;font-size:17px}.play i{border-left-color:white;border-width:7px 0 7px 11px}
+.art{position:relative;perspective:1400px;min-width:0}
+#flip{display:block;padding:0;width:100%;transform:rotate(-9deg);transition:transform .55s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(-3px 6px 1px #15111733) drop-shadow(-9px 20px 18px #26243238)}
+#flip:hover{transform:rotate(-6deg) translateY(-6px)}
+#flip.turn{transform:rotate(-2deg) rotateY(90deg);transition:transform .23s ease-in}
+canvas{width:100%;height:auto;display:block}
+.hint{font-size:13px;position:absolute;top:calc(100% + 45px);gap:7px;right:12%;color:var(--quiet)}.hint svg{width:15px}
+.strip{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;align-items:center;border-top:1.5px solid;border-bottom:1.5px solid;padding:26px 0}
+.strip div{display:flex;align-items:baseline;gap:12px;padding:0 0 0 min(2vw,32px);border-left:1px solid var(--line)}
+.strip div:first-child{padding-left:0;border-left:none}
+.strip strong{font-size:clamp(32px,3.3vw,53px);letter-spacing:-.06em;line-height:1.15}
+.strip span{font-size:14px;color:var(--quiet)}
+#wave{height:48px;display:flex;align-items:center;justify-content:space-between;gap:2px}#wave i{background:var(--black);width:2px;border-radius:1px}
+.chapter{margin-top:100px}.heading{margin-bottom:30px}h2{font-size:clamp(32px,3.15vw,52px);font-weight:800;letter-spacing:-.055em}
+#player,.twocol{display:grid;grid-template-columns:36% 1fr;gap:6%}
+#list{display:flex;flex-direction:column;align-self:start;border-top:1px solid var(--line)}
+#list button{border-bottom:1px solid var(--line);padding:24px 4px;display:flex;align-items:center;gap:18px;font-size:17px;text-align:left;overflow-wrap:anywhere}
+#list button[aria-current=true]{color:#cc3413}#list button span{font-size:13px}#list button[aria-current=true]:after{content:"▶";margin-left:auto;font-size:14px}
+article{border-radius:12px;padding:clamp(24px,3vw,44px);background:#fffdf7;box-shadow:0 2px 3px #1b181211,0 10px 40px #1b18120b;border:1px solid #dedbd1;min-width:0}
+h3{font-size:clamp(24px,2.55vw,39px);line-height:1.25;letter-spacing:-.04em}
+article h3{margin:23px 0 15px}article p,#fact,#method{font-size:18px;line-height:1.8;white-space:pre-line}
+#body{min-height:8em}details{font-size:15px}summary{font-weight:650;color:#2744b2;width:fit-content}#notes{margin:24px 0}
+blockquote{margin:18px 0;padding-left:16px;border-left:2px solid var(--red);line-height:1.7;overflow-wrap:anywhere}small{display:block;font-size:12px;color:var(--quiet);letter-spacing:0}
+#controls{gap:22px;border-top:1px solid var(--line);padding-top:20px}#prev,#copy{background:transparent;color:var(--black);border:1px solid var(--black)}
+#prev{padding:0;font-size:21px;width:44px;height:44px}#prev:disabled{opacity:.3;cursor:default}#progress{flex:1;display:flex;gap:4px}#progress i{height:4px;background:var(--line);flex:1}
+.twocol{grid-template-columns:54% 1fr;align-items:center}.twocol>div{min-width:0}#bars{display:flex;height:195px;gap:2%;margin:30px 0 20px}
+#bars div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px;letter-spacing:0;min-width:0}
+#bars i{flex-shrink:1;width:100%;background:var(--blue);border-radius:3px 3px 0 0}#bars b{font-size:11px}
+#phrase{padding:35px;background:#e9e5d9;border-radius:12px}#echo{margin:24px 0 14px;font-size:clamp(32px,3.7vw,59px)}
+#phrase button{margin-top:32px}#scope{margin:42px 0}#method{font-size:15px;margin-top:12px;max-width:55em}
+footer{margin:80px 0 30px;border-top:1.5px solid;padding:24px 0;font-size:13px;color:var(--quiet)}
+footer .logo{font-size:20px;color:var(--black)}
+dialog{width:min(94vw,670px);background:var(--paper);border:0;border-radius:16px;padding:24px;color:var(--black);box-shadow:0 20px 120px #05052542}
+dialog::backdrop{background:#101218aa}dialog .heading{margin:0 0 18px}dialog h3{font-size:24px}#close{font-size:28px}
+label{gap:7px;font-size:15px;margin:20px 0 8px}input{width:17px;height:17px;accent-color:var(--blue)}
+#warning{font-size:14px;color:var(--quiet);line-height:1.6}.actions{margin-top:23px;gap:10px;flex-wrap:wrap}#status{margin-top:8px}
+textarea{width:100%;margin-top:15px;height:85px}
+@media(max-width:1060px){.strip div{flex-direction:column;gap:4px}.strip{grid-template-columns:1fr 1fr 1fr 1.5fr}.hint{right:3%}#player,.twocol{gap:4%}}
+@media(max-width:760px){
+body{width:89%}header{height:73px}header .ink{font-size:13px;padding:10px 15px}.bar{gap:8px}#stamp{display:none}
+#cover{display:flex;flex-direction:column;align-items:stretch;padding:40px 0 57px;gap:45px}
+h1{font-size:var(--mobile,15vw);margin:20px 0 14px}#deck{font-size:16px;width:100%;max-width:100%}.play{margin-top:23px;font-size:15px;padding:13px 23px}
+.art{width:min(90%,440px);margin:0 auto}.hint{top:calc(100% + 16px);font-size:11px}
+.strip{grid-template-columns:repeat(3,1fr);padding:18px 0}.strip div{padding-left:15px}.strip span{font-size:12px}.strip strong{font-size:30px}#wave{display:none}
+.chapter{margin-top:60px}.mono{font-size:11px}.heading{margin-bottom:18px}
+#player,.twocol{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+#list{flex-direction:row;max-width:100%;overflow-x:auto;border:0;width:100%;gap:6px}
+#list button{font-size:14px;flex-shrink:0;background:#e9e5d9;padding:12px;border:0;border-radius:7px;gap:8px;max-width:75%}
+#list button[aria-current=true]{background:var(--black);color:white}#list button[aria-current=true]:after{display:none}
+article{padding:21px}article p,#fact{font-size:16px}#controls{gap:12px}#next,.actions button{padding:12px 18px;font-size:14px}
+#bars{font-size:10px;gap:1%}#bars b{font-size:10px}#bars b.tall{writing-mode:vertical-rl;text-orientation:upright;font-size:8px}#phrase{padding:25px}footer{gap:18px;align-items:start;flex-direction:column;margin-top:54px}dialog{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{header button,.hint,.play,#controls,#list,#share2,dialog{display:none!important}#cover,.chapter{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#start"><i></i>Year Replay</a>
+  <div class="bar"><span id="stamp" class="mono"></span><button class="ink" id="share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11v6h12v-6M10 13V3M5 8l5-5 5 5"/></svg><span data-i="share"></span></button></div>
+</header>
+<main id="start">
+  <section id="cover">
+    <div class="intro">
+      <div class="mono redline"><b></b><span id="edition"></span></div>
+      <h1><span id="h1"></span><span id="h2"></span></h1>
+      <p id="deck"></p>
+      <a class="play" href="#stories"><i></i><span data-i="play"></span></a>
+    </div>
+    <div class="art">
+      <button id="flip" aria-label="Flip cassette"><canvas width="1640" height="1040" id="tape"></canvas></button>
+      <div class="hint"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 10a8 8 0 0 1 14-4l2 3m-5-1 5 1V3M19 12a8 8 0 0 1-14 4l-2-3m5 1-5-1v6"/></svg><span data-i="flip"></span></div>
+    </div>
+  </section>
+  <section class="strip">
+    <div><strong id="days"></strong><span data-i="days"></span></div>
+    <div><strong id="count"></strong><span data-i="count"></span></div>
+    <div><strong id="span"></strong><span data-i="span"></span></div>
+    <a href="#rhythm" id="wave" aria-label="Monthly chart"></a>
+  </section>
+  <section class="chapter" id="stories">
+    <div class="heading"><h2 data-i="stories"></h2><span class="mono">SIDE A &nbsp; / &nbsp; <span id="n"></span></span></div>
+    <div id="player">
+      <nav id="list"></nav>
+      <article aria-live="polite">
+        <div class="mono redline"><b></b><span id="which"></span></div>
+        <h3 id="name"></h3><p id="body"></p>
+        <details id="notes"><summary data-i="notes"></summary><div id="quotes"></div></details>
+        <div id="controls"><button id="prev" aria-label="Previous">←</button><div id="progress"></div><button id="next" class="ink"><span id="nextlabel"></span> &nbsp; →</button></div>
+      </article>
+    </div>
+  </section>
+  <section class="chapter" id="rhythm">
+    <div class="heading"><h2 data-i="rhythm"></h2><span class="mono">SIDE B &nbsp; / &nbsp; 12 MO</span></div>
+    <div class="twocol">
+      <div><h3 id="peak"></h3><div id="bars"></div><small id="range"></small></div>
+      <div id="phrase"><div class="mono" id="pname"></div><h3 id="echo"></h3><p id="fact"></p><button class="ink" id="share2" data-i="share"></button></div>
+    </div>
+    <details id="scope"><summary data-i="scope"></summary><p id="method"></p></details>
+  </section>
+</main>
+<footer><span class="logo"><i></i>Year Replay</span><span id="privacy"></span></footer>
+<dialog id="dialog" aria-labelledby="dtitle">
+  <div class="heading"><h3 id="dtitle" data-i="share"></h3><button id="close" aria-label="Close">×</button></div>
+  <canvas id="card" width="1600" height="1000"></canvas>
+  <label><input type="checkbox" id="reveal"><span data-i="reveal"></span></label>
+  <p id="warning"></p>
+  <div class="actions"><button class="ink" id="save" data-i="save"></button><button data-i="copy" id="copy"></button></div>
+  <textarea id="caption" readonly hidden></textarea><small role="status" id="status"></small>
+</dialog>
+<noscript>请用启用了 JavaScript 的浏览器打开本地文件。Open this file in a browser with JavaScript enabled.</noscript>
+<script type="application/json" id="data">{"title":["\u716e\u4e2a\u86cb\uff0c","\u6539\u4e86\u4e00\u5e74\u3002"],"deck":"\u4e00\u6708\uff0c\u4f60\u8bf4\u516d\u5206\u534a\uff0c\u4e00\u4e2a\u6309\u94ae\u5c31\u884c\u3002\u5230\u4e86\u5341\u4e8c\u6708\uff0c\u5bb6\u91cc\u4eba\u716e\u9762\u4e5f\u5f97\u5148\u558a\u4e00\u58f0\u300c\u767d\u716e\u86cb\u300d\u3002","tracks":[{"title":"\u4e00\u4e2a\u6309\u94ae\uff0c\u6491\u4e86 38 \u5929","body":"1 \u6708 3 \u65e5\u5b9a\u7684\u9700\u6c42\u5f88\u6734\u7d20\u3002\u5230 2 \u6708 10 \u65e5\uff0c\u4f60\u53d1\u73b0\u4e00\u4ef6\u5199\u4ee3\u7801\u7684\u65f6\u5019\u6ca1\u60f3\u5230\u7684\u4e8b\u3002\n\n\u4f60\u7684\u624b\u662f\u6e7f\u7684\u3002","quotes":[{"date":"2026-01-03","text":"\u5e2e\u6211\u5199\u4e2a\u716e\u86cb\u8ba1\u65f6\u5668\u3002\u516d\u5206\u534a\uff0c\u4e00\u4e2a\u6309\u94ae\u5c31\u884c\u3002","source":"Import"},{"date":"2026-02-10","text":"\u6d17\u5b8c\u9e21\u86cb\u624b\u4e0a\u5168\u662f\u6c34\uff0c\u80fd\u4e0d\u80fd\u558a\u4e00\u58f0\u5f00\u59cb\u5c31\u8ba1\u65f6\uff1f","source":"Import"}]},{"title":"\u7b2c\u4e00\u4e2a\u54cd\u5e94\u7684\uff0c\u5c45\u7136\u662f\u7535\u89c6","body":"\u4f60\u5bf9\u7740\u53a8\u623f\u558a\u4e86\u4e00\u58f0\u300c\u5f00\u59cb\u300d\u3002\u5ba2\u5385\u90a3\u53f0\u4e5f\u6ca1\u95f2\u7740\u3002\n\n\u7b2c\u4e8c\u5929\uff0c\u5bb6\u91cc\u591a\u4e86\u4e00\u53e5\u4f60\u89c9\u5f97\u5e73\u65f6\u7edd\u5bf9\u6ca1\u4eba\u4f1a\u8bf4\u7684\u53e3\u4ee4\u3002","quotes":[{"date":"2026-02-11","text":"\u8bed\u97f3\u8bd5\u8fc7\u4e86\uff0c\u6211\u558a\u5f00\u59cb\uff0c\u5ba2\u5385\u7684\u7535\u89c6\u4e5f\u5f00\u59cb\u4e86\u3002","source":"Import"},{"date":"2026-02-12","text":"\u53e3\u4ee4\u6362\u6210\u300c\u767d\u716e\u86cb\u300d\u5427\uff0c\u5bb6\u91cc\u6ca1\u4eba\u5e73\u65f6\u4f1a\u8fd9\u4e48\u8bf4\u3002","source":"Import"}]},{"title":"\u5dee\u70b9\u88ab\u53bb\u91cd\u7684\u4e8c\u5341\u5f20\u732b","body":"\u4e09\u6708\uff0c\u53e6\u4e00\u4ef6\u5c0f\u4e8b\u4e5f\u4ece\u300c\u5c31\u884c\u300d\u5f00\u59cb\u3002\u7167\u7247\u53ea\u7559\u6700\u6e05\u695a\u7684\u4e00\u5f20\u5c31\u884c\u3002\n\n\u597d\u5728\u4f60\u591a\u770b\u4e86\u4e00\u773c\u3002\u628a\u90a3\u4e8c\u5341\u5f20\u8fde\u8d77\u6765\uff0c\u732b\u8033\u6735\u6b63\u597d\u4ece\u5de6\u8f6c\u5230\u53f3\u3002","quotes":[{"date":"2026-03-01","text":"\u5e2e\u6211\u7ed9\u76f8\u518c\u53bb\u91cd\uff0c\u53ea\u7559\u6700\u6e05\u695a\u7684\u90a3\u5f20\u5c31\u884c\u3002","source":"Import"},{"date":"2026-03-02","text":"\u7b49\u4e00\u4e0b\uff0c\u90a3\u4e8c\u5341\u5f20\u4e00\u6a21\u4e00\u6837\u7684\u732b\u5148\u522b\u5220\u3002","source":"Import"},{"date":"2026-03-02","text":"\u6211\u770b\u4e86\u4e0b\uff0c\u8033\u6735\u662f\u4ece\u5de6\u8fb9\u4e00\u70b9\u70b9\u8f6c\u5230\u53f3\u8fb9\u7684\u3002\u80fd\u4e0d\u80fd\u505a\u6210\u52a8\u56fe\uff1f","source":"Import"}]},{"title":"\u5220\u6389\u8bed\u97f3\u7684\u7b2c 44 \u5929","body":"8 \u6708 20 \u65e5\uff0c\u4f60\u7ec8\u4e8e\u628a\u8bed\u97f3\u5220\u4e86\u300210 \u6708 3 \u65e5\uff0c\u4e00\u6761\u53cd\u9988\u8ba9\u5b83\u91cd\u56de\u9700\u6c42\u5355\u3002\n\n\u90a3\u5929\uff0c\u4f60\u7238\u5bf9\u7740\u9505\u558a\u4e86\u4e09\u904d\u767d\u716e\u86cb\u3002","quotes":[{"date":"2026-08-20","text":"\u5df2\u7ecf\u5220\u4e86\u8bed\u97f3\u3002\u73b0\u5728\u9996\u9875\u5c31\u4e00\u4e2a\u6309\u94ae\uff0c\u987a\u773c\u591a\u4e86\u3002","source":"Import"},{"date":"2026-10-03","text":"\u80fd\u4e0d\u80fd\u628a\u8bed\u97f3\u52a0\u56de\u6765\uff1f\u6211\u7238\u4eca\u5929\u5bf9\u7740\u9505\u558a\u4e86\u4e09\u904d\u767d\u716e\u86cb\u3002","source":"Import"},{"date":"2026-10-04","text":"\u8fd8\u662f\u7528\u539f\u6765\u7684\u53e3\u4ee4\u5c31\u884c\u3002\u4ed6\u8bb0\u4f4f\u4e86\uff0c\u522b\u6539\u3002","source":"Import"}]},{"title":"\u767d\u716e\u86cb\uff0c\u4e09\u5206\u949f","body":"\u5341\u4e00\u6708\uff0c\u7238\u7238\u5f00\u59cb\u7528\u716e\u86cb\u7684\u53e3\u4ee4\u716e\u9762\u3002\u4f60\u60f3\u7ed9\u9762\u7559\u4e09\u5206\u949f\u3002\n\n\u5341\u4e8c\u6708\u90a3\u6761\u8bb0\u5f55\u91cc\uff0c\u8ba1\u65f6\u5668\u5f97\u5148\u542c\u61c2\u4e00\u53e5\u300c\u767d\u716e\u86cb\u300d\uff0c\u518d\u95ee\u4e00\u53e5\uff0c\u4eca\u5929\u5403\u86cb\u8fd8\u662f\u5403\u9762\uff1f","quotes":[{"date":"2026-11-17","text":"\u6211\u7238\u73b0\u5728\u8fde\u716e\u9762\u4e5f\u558a\u767d\u716e\u86cb\u3002","source":"Import"},{"date":"2026-12-03","text":"\u5e2e\u6211\u7559\u4e00\u4e2a\u716e\u9762\u6a21\u5f0f\uff0c\u4e09\u5206\u949f\u5c31\u884c\u3002","source":"Import"},{"date":"2026-12-23","text":"\u522b\u6539\u53e3\u4ee4\u3002\u558a\u5b8c\u767d\u716e\u86cb\u518d\u8ba9\u4ed6\u9009\u716e\u9762\u8fd8\u662f\u716e\u86cb\u3002","source":"Import"}]}],"lang":"zh","demo":true,"raw":false,"stats":{"year":2026,"tz":"UTC","count":25,"days":24,"first":"2026-01-03","last":"2026-12-23","monthly":[3,4,4,2,1,2,0,2,2,2,1,2],"sources":{"Import":25},"skipped":{},"echoes":[["\u5c31\u884c",8],["\u80fd\u4e0d\u80fd",5],["\u5e2e\u6211",5]]}}</script>
+<script>// A hand-drawn Type I cassette, shared by the player and the local PNG encoder.
+const ink='#161b26', paper='#fff6da', red='#f44c20', blue='#244ac9';
+const sans='"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif';
+function box(c,x,y,w,h,r,fill,border,width=1){
+  c.beginPath();
+  r=Math.min(r,w/2,h/2);
+  c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(border){c.strokeStyle=border;c.lineWidth=width;c.stroke()}
+}
+function circle(c,x,y,r,fill,border,width=1){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+  if(border){c.strokeStyle=border;c.lineWidth=width;c.stroke()}
+}
+function label(c,text,x,y,size,color,weight=700,face=sans,max=1200){
+  c.fillStyle=color;c.font=weight+' '+size+'px '+face;c.fillText(text,x,y,max)
+}
+function grain(c,w,h,n){
+  let seed=939;
+  function next(){seed=seed*16807%2147483647;return seed/2147483647}
+  c.save();
+  for(let i=0;i<n;i++){
+    c.fillStyle=i%2?'rgba(55,35,16,.095)':'rgba(255,255,245,.14)';
+    c.fillRect(next()*w,next()*h,1.3,1.6);
+  }
+  c.restore()
+}
+function tape(c,year,side,entries,days,angle=0){
+  c.save();
+  const a=side==='A',shell=a?blue:'#e74922',shade=a?'#0c266f':'#982911';
+  let g=c.createLinearGradient(70,0,250,510);
+  g.addColorStop(0,a?'#476cee':'#f86939');g.addColorStop(.45,shell);g.addColorStop(1,a?'#142e9b':'#c43514');
+  box(c,6,12,808,504,32,shade,'#101c44',4);
+  box(c,6,4,808,504,32,g,'#101b3c',4);
+  box(c,11,9,798,492,28,null,'#ffffff65',3);
+  box(c,20,18,780,472,22,null,shade,2);
+  for(let i=0;i<78;i++){
+    [27,774].forEach(x=>box(c,x,60+i*4.9,19,2,1,i%2?'#ffffff55':shade))
+  }
+  box(c,51,31,718,370,25,shade,'#fff6e455',2);
+  box(c,58,38,704,374,20,paper,'#0b215a',3);
+  c.save();c.clip();
+  box(c,58,148,704,198,0,ink);
+  [red,'#ff832e','#ffba33',paper,shell].forEach((color,i)=>{
+    box(c,54,181+i*25,712,25.5,0,color)
+  });
+  box(c,78,56,64,65,7,ink);
+  label(c,side,90,107,50,paper,900);
+  label(c,'YEAR REPLAY',160,91,34,ink,900);
+  label(c,a?'PERSONAL RECORDINGS':'ACTIVITY MIX',162,117,17,ink,700,'monospace');
+  label(c,String(year),493,120,96,a?blue:red,900,sans,241);
+  box(c,74,133,668,3,0,ink);
+  box(c,159,161,502,177,87,paper,ink,6);
+  box(c,169,171,482,157,78,'#101522',ink,4);
+  box(c,304,199,210,100,16,'#596071','#2c3546',4);
+  c.save();c.clip();
+  for(const x of [252,568]){
+    for(let r=x===252?163:130;r>42;r-=3.2){
+      circle(c,x,249,r,'#251f25','#483530',1)
+    }
+  }
+  box(c,300,200,225,100,0,'#07163930');
+  for(let i=0;i<9;i++)box(c,353+i*14,240,2,i%2?13:22,0,'#fffbdbcc');
+  c.restore();
+  for(const x of [252,568]){
+    c.save();c.translate(x,249);c.rotate(angle+(x===252?.4:0));
+    circle(c,0,0,65,'#262d3b','#555e6b',2);circle(c,0,0,55,'#f3ead4','#0b101b',4);
+    circle(c,0,0,43,'#121a2d','#929593',3);
+    for(let i=0;i<6;i++){box(c,-7,-46,14,19,2,'#f7f0de');c.rotate(Math.PI/3)}
+    circle(c,0,0,27,'#17203a');c.restore()
+  }
+  label(c,a?'AI  /  MIX':String(days)+' DAYS',80,390,30,ink,900,sans,198);
+  label(c,a?'TYPE I   •   NORMAL BIAS':String(entries)+' ENTRIES',296,388,17,ink,700,'monospace',248);
+  for(let i=0;i<49;i++)box(c,580+3.13*i,362,1+(i*i%7)%3,31,0,ink);
+  grain(c,810,490,22500);
+  c.restore();
+  for(let i=0;i<9;i++){
+    for(const x of [59,655])box(c,x,431+i*5,106,2,1,'#ffffff30')
+  }
+  c.beginPath();c.moveTo(170,505);c.lineTo(201,413);c.quadraticCurveTo(203,403,216,403);
+  c.lineTo(604,403);c.quadraticCurveTo(617,403,620,413);c.lineTo(650,505);c.closePath();
+  c.fillStyle=shell;c.fill();c.strokeStyle=shade;c.lineWidth=4;c.stroke();
+  box(c,210,415,400,2,1,'#ffffff60');
+  for(const x of [237,583])circle(c,x,469,16,'#111932','#ffffff77',3);
+  for(const x of [306,514])box(c,x-14,441,28,29,5,'#111932','#ffffff55',3);
+  for(const [x,y] of [[36,34],[784,34],[36,475],[784,475],[410,449]]){
+    circle(c,x,y,14,shade,'#ffffff44',2);circle(c,x,y,10,'#c1c8cd',ink,2);
+    c.save();c.translate(x,y);c.rotate(x*.22);box(c,-7,-2,14,4,1,ink);box(c,-2,-7,4,14,1,ink);c.restore()
+  }
+  c.restore()
+}
+function drawCard(canvas,{year,count,days,heading,tag,zh,demo}){
+  const c=canvas.getContext('2d');
+  c.save();c.fillStyle='#f7f2e5';c.fillRect(0,0,1600,1000);
+  grain(c,1600,1000,72000);
+  for(const x of [80,108]){
+    c.beginPath();c.moveTo(x,72);c.lineTo(x+29,92);c.lineTo(x,112);c.fillStyle=red;c.fill()
+  }
+  label(c,'Year Replay',155,108,46,ink,850);
+  label(c,demo?'DEMO   /   '+year:'AI MIX   /   '+year,1210,106,36,ink,700,'monospace',308);
+  box(c,80,149,1440,3,0,ink);
+  circle(c,94,263,11,red);label(c,zh?'我的 AI 年度回放':'MY YEAR WITH AI',122,275,36,ink,750);
+  let size=134;
+  while(size>45){
+    c.font='900 '+size+'px '+sans;
+    if(heading.every(t=>c.measureText(t).width<=684))break;
+    size-=2
+  }
+  heading.forEach((line,i)=>label(c,line,75,469+i*(size+25),size,i?red:ink,900,sans,684));
+  label(c,tag,82,741,34,ink,600,sans,680);
+  c.save();c.translate(1142,487);c.rotate(-.162);c.scale(.874,.874);c.translate(-410,-260);
+  c.shadowColor='#0d102156';c.shadowBlur=35;c.shadowOffsetY=26;
+  box(c,11,13,798,497,30,ink);c.shadowColor='transparent';tape(c,year,'A',count,days);c.restore();
+  box(c,80,829,1440,3,0,ink);
+  label(c,zh?days+' 天   /   '+count+' 条记录':days+' DAYS   /   '+count+' ENTRIES',80,921,40,ink,750,sans,640);
+  label(c,'github.com/flowerhai/year-replay',837,917,34,ink,600,'monospace',685);
+  c.restore()
+}
+
+'use strict';
+const $=id=>document.getElementById(id);
+const report=JSON.parse($('data').textContent), {stats:s,tracks,title,deck,demo,raw}=report, zh=report.lang==='zh';
+const {year,count,days,monthly,echoes}=s, t=(cn,en)=>zh?cn:en;
+const words={
+  share:t('分享卡片','Share card'),play:t('开始回放','Play stories'),flip:t('点磁带，翻到另一面','Tap the tape to flip'),
+  days:t('有记录的日子','days with entries'),count:t('条记录','entries'),span:t('个活跃月','active months'),
+  stories:t('年度选集','Track list'),notes:t('看记录摘录','Read excerpts'),rhythm:t('这一年的节奏','Your rhythm'),
+  scope:t('来源和统计方式','Sources & counting'),reveal:t('在图片和文案里加上私人标题','Include my private title on the card and in the caption'),
+  save:t('保存 PNG','Save PNG'),copy:t('复制配文','Copy caption')
+};
+function put(id,text){$(id).textContent=text}
+function make(parent,tag,txt,cls){
+  const el=document.createElement(tag);parent.appendChild(el);
+  if(txt!=null)el.textContent=txt;
+  if(cls)el.className=cls;
+  return el
+}
+const pad=n=>String(n).padStart(2,'0'), number=n=>n.toLocaleString(zh?'zh-CN':'en-US');
+document.documentElement.lang=zh?'zh-CN':'en';
+document.title=year+' · Year Replay'+(demo?' / Demo':'');
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=words[e.dataset.i]);
+put('stamp',demo?'DEMO   /   '+year:'VOL. '+year);
+put('edition',(demo?t('虚构样例  /  ','FICTIONAL DEMO  /  '):'')+year+t('  ·  我的 AI 年度回放','  /  MY YEAR WITH AI'));
+put('h1',title[0]);put('h2',title[1]);put('deck',deck);
+const probe=document.createElement('canvas').getContext('2d');probe.font='900 100px '+sans;
+let units=Math.max(...title.map(str=>probe.measureText(str).width/100));
+if(units>5.2){
+  $('cover').style.setProperty('--headline','clamp(32px,'+Math.min(6.6,39/units)+'vw,'+Math.round(556/units)+'px)');
+  $('cover').style.setProperty('--mobile','max(30px,'+Math.min(15,85/units)+'vw)')
+}
+put('days',number(days));put('count',number(count));put('span',monthly.filter(Boolean).length);
+if(count>=10000)$('count').style.fontSize='clamp(18px,3.4vw,42px)';
+put('n',pad(tracks.length)+' '+(tracks.length===1?'TRACK':'TRACKS'));
+put('privacy',demo?t('虚构样例 · 无真实聊天记录','Fictional demo · No real chats'):t('私人回放 · 请只分享预览过的卡片','Private replay · Review your card before sharing'));
+const max=Math.max(...monthly);
+monthly.forEach((n,i)=>{
+  for(let j=0;j<7;j++){
+    const line=make($('wave'),'i');
+    line.style.height=(5+Math.round(95*n/max*(.48+.52*Math.abs(Math.cos(i*4+j*2)))))+'%';
+    if(n===max)line.style.background=red
+  }
+  const slot=make($('bars'),'div');
+  slot.title=year+'-'+pad(i+1)+' · '+number(n);
+  make(slot,'b',n);let col=make(slot,'i');
+  if(String(n).length>3)slot.firstElementChild.classList.add('tall');
+  col.style.height=(n?Math.max(n/max*69,1):.5)+'%';
+  if(n===max||!n)col.style.background=n?red:'#c7c6bf';
+  make(slot,'span',pad(i+1))
+});
+put('peak',t('单月最多 '+number(max)+' 条记录','Monthly peak · '+number(max)+(max===1?' entry':' entries')));
+put('range',s.first+'  —  '+s.last+'   /   '+s.tz);
+let heading,tag;
+if(echoes.length){
+  const [phrase,n]=echoes[0], quote=zh?'「'+phrase+'」':'“'+phrase+'”';
+  put('pname',t('反复出现的词  /  ON REPEAT','ON REPEAT'));
+  put('echo',quote);
+  put('fact',t('在 '+number(n)+' 条记录里读到了它。'+(echoes.length>1?'还有'+echoes.slice(1).map(([p,v])=>'「'+p+'」'+number(v)+' 条').join('、')+'。':''),
+    'Found in '+number(n)+' entries.'+(echoes.length>1?' Also in rotation: '+echoes.slice(1).map(([p,v])=>'“'+p+'” × '+v).join(', ')+'.':'')));
+  heading=zh?[n+' 条里都有',quote]:['On repeat:',quote];
+  tag=t('同一条记录里出现多次也只算一条。',n+' entries with this phrase.')
+}else{
+  put('pname',t('记忆切片  /  MIX','IN THE MIX'));
+  put('echo',t(days+' 天',days+(days===1?' day':' days')));
+  put('fact',t('从 '+s.first+' 到 '+s.last+'，挑了 '+tracks.length+' 段回忆放进这盘磁带。',
+    tracks.length+' tracks from '+s.first+' to '+s.last+'.'));
+  heading=zh?['我的 '+year+'，','录了 '+days+' 天。']:['My '+year,days+(days===1?' day.':' days.')];
+  tag=t('这一盘，装着 '+tracks.length+' 段回忆。',tracks.length+(tracks.length===1?' track on tape.':' tracks on tape.'))
+}
+const sources=Object.entries(s.sources).map(([k,v])=>k+' × '+v).join(' · ');
+const skip=Object.entries(s.skipped).map(([k,v])=>k+' × '+v).join(' · ');
+put('method',sources+'\n'+(report.portable?t(
+ '按输入的日期和行数统计。重复行也会计入。口头禅来自预设的固定短语，每行只查前 220 字，每个短语最多计入一次。摘录可能含有私人信息。',
+ 'Counts dated input lines, including repeats. Preset phrases count once per line in the first 220 characters. Excerpts may contain private information.'):t(
+  '统计所选资料中有日期、可辨认的用户发言或笔记。相同来源、时间及处理后摘录只记一次。月份空白仅代表未读到记录。口头禅按预设短语在每条记录前 220 字内的命中计数，每条至多一次。摘录可能已截短或遮盖，私人信息仍可能保留。',
+  'Counts dated user entries or notes from the chosen sources. Matching source, time and cleaned excerpt count once. Gaps mean no records found. Phrases use a fixed shortlist, once per entry in the first 220 characters. Excerpts may be shortened or masked and may still contain private details.'))+
+  (skip?'\n'+t('跳过项','Skipped')+' · '+skip:''));
+let side='A',current=0;
+function paint(angle=0){
+  const c=$('tape').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,820,520);
+  tape(c,year,side,count,days,angle);
+  $('flip').setAttribute('aria-label',t('磁带 '+side+' 面，点击翻面','Tape side '+side+', flip'));
+}
+paint();
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+$('flip').onclick=()=>{
+  if($('flip').classList.contains('turn'))return;
+  $('flip').classList.add('turn');
+  setTimeout(()=>{
+    side=side==='A'?'B':'A';paint(1.7);$('flip').classList.remove('turn');
+    $('flip').setAttribute('title',side==='B'?words.rhythm:words.stories)
+  },quiet.matches?0:230)
+};
+function play(idx){
+  current=idx;
+  let item=tracks[idx];
+  put('which','TRACK '+pad(idx+1)+'   /   '+item.quotes[0].date.replaceAll('-','.'));
+  put('name',item.title);put('body',item.body);$('notes').open=false;$('notes').hidden=raw;
+  $('quotes').replaceChildren();
+  item.quotes.forEach(q=>{
+    const block=make($('quotes'),'blockquote');
+    make(block,'small',q.date+'   /   '+q.source);
+    make(block,'div',q.text)
+  });
+  $('progress').replaceChildren();
+  Array.from($('list').children).forEach((b,i)=>{
+    b.setAttribute('aria-current',i===idx?'true':'false');
+    if(i===idx)$('list').scrollLeft=b.offsetLeft-$('list').firstElementChild.offsetLeft;
+    let dot=make($('progress'),'i');if(i<=idx)dot.style.background=red
+  });
+  $('prev').disabled=!idx;
+  put('nextlabel',idx===tracks.length-1?t('翻到 B 面','Side B'):t('下一段','Next'))
+}
+tracks.forEach((track,i)=>{
+  const btn=make($('list'),'button');
+  make(btn,'span',pad(i+1),'mono');btn.append(document.createTextNode(track.title));
+  btn.onclick=()=>play(i)
+});
+play(0);
+$('prev').onclick=()=>{if(current)play(current-1)};
+$('next').onclick=()=>{
+  if(current===tracks.length-1){side='B';paint();$('rhythm').scrollIntoView();return}
+  play(current+1);
+  if($('stories').getBoundingClientRect().top<0)$('stories').scrollIntoView()
+};
+function refresh(){
+  const custom=$('reveal').checked;
+  const lines=custom?title:heading;
+  const note=custom?t('年度选集  /  '+tracks.length+' 段回忆','Personal mix  /  '+tracks.length+' tracks'):tag;
+  drawCard($('card'),{year,count,days,heading:lines,tag:note,zh,demo});
+  $('card').setAttribute('aria-label',lines.join(' ')+'. '+note);
+  put('warning',custom?t('标题已加入。请检查人名、公司名和敏感细节。','Title included. Check for names and private details.'):
+    t('仅包含统计、固定短语和项目地址。请只发卡片，完整 HTML 含私人摘录。','Only stats, preset phrases and the project URL. Keep the HTML private.'));
+  $('caption').value=(demo?t('【虚构样例】','[Fictional demo] '):'')+lines.join(zh?'':' ')+
+    t('\n这是我的 '+year+' AI 年度回放。你的磁带里录了什么？','\nMy '+year+' with AI. What’s on your tape?')+
+    '\nhttps://github.com/flowerhai/year-replay';
+  $('caption').hidden=true;put('status','')
+}
+$('share').onclick=$('share2').onclick=()=>{
+  $('reveal').checked=false;refresh();$('dialog').showModal()
+};
+$('close').onclick=()=>$('dialog').close();
+$('reveal').onchange=refresh;
+$('save').onclick=()=>{
+  const link=document.createElement('a');link.download='year-replay-'+year+(demo?'-demo':'')+'.png';
+  link.href=$('card').toDataURL('image/png');link.click();
+  put('status',t('已请求下载 PNG。','PNG download requested.'))
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('caption').value);put('status',t('配文已复制。','Caption copied.'))}
+  catch{ $('caption').hidden=false;$('caption').select();put('status',t('请手动复制上面的文字。','Select and copy the text above.')) }
+};
+</script>
+</body>
+</html>

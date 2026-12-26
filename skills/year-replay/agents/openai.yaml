@@ -1,0 +1,4 @@
+interface:
+  display_name: "Year Replay"
+  short_description: "Turn a year of AI chats into an offline story and share card"
+  default_prompt: "Use $year-replay to make a personal HTML recap of my year with AI."

@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.jsonl
+*.ndjson
+*.json
+!examples/*.json
+*.html
+!examples/*.html
+.replay/
+private/
+node_modules/
+.env*
+
+!skills/year-replay/assets/replay.html
+!make.html
+!tools/maker.html

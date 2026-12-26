@@ -6,9 +6,9 @@
 
 Year Replay 把这一年和 AI 的对话做成一盘能翻面的磁带。点开一段故事，可以翻回当时写下的几句话。完整回放是一个离线 HTML，想发给朋友时，单独导出一张 PNG。
 
-[下载虚构样例](https://github.com/flowerhai/year-replay/raw/refs/heads/main/examples/replay.html) · [免安装制作器](https://github.com/flowerhai/year-replay/raw/refs/heads/main/make.html) · [English](#english)
+[▶ 在线玩一遍](https://flowerhai.github.io/year-replay/) · [免安装制作器](https://flowerhai.github.io/year-replay/make.html) · [English](#english)
 
-[![虚构示例，煮个蛋，改了一年。Year Replay 交互回放首页](docs/cover.jpg)](https://github.com/flowerhai/year-replay/raw/refs/heads/main/examples/replay.html)
+[![虚构示例，煮个蛋，改了一年。Year Replay 交互回放首页](docs/cover.jpg)](https://flowerhai.github.io/year-replay/)
 
 ## 装进你的 AI 工具
 
@@ -24,7 +24,7 @@ npx skills add flowerhai/year-replay --skill year-replay
 
 Claude Code 可试 `/year-replay`。其他支持 Agent Skills 的工具可以直接点名技能。没有技能入口但能读文件、执行命令的助手，可以让它跟随 [SKILL.md](skills/year-replay/SKILL.md)。
 
-**只想体验一下？** 下载 [make.html](https://github.com/flowerhai/year-replay/raw/refs/heads/main/make.html)，在浏览器中打开，点「填入虚构样例」，再下载回放。重新打开制作器，贴自己的几条回忆就能做一盘。每行用 `YYYY-MM-DD` 开头。制作器不会读取磁盘历史。可以只用原文，也可以用页面内的提示让你惯用的 AI 写故事。
+**只想体验一下？** 打开 [make.html](https://flowerhai.github.io/year-replay/make.html)，在浏览器中打开，点「填入虚构样例」，再下载回放。重新打开制作器，贴自己的几条回忆就能做一盘。每行用 `YYYY-MM-DD` 开头。制作器不会读取磁盘历史。可以只用原文，也可以用页面内的提示让你惯用的 AI 写故事。
 
 ## 它能读到什么
 
@@ -55,7 +55,7 @@ Install with `npx skills add flowerhai/year-replay --skill year-replay`, then tr
 
 > Use year-replay to make an English recap of this year's Claude Code and Codex chats. Look for a tiny request that kept getting bigger. You may read masked excerpts. Give me the HTML file.
 
-Requires Python 3.9+ for the skill runner. No third-party Python packages or extra API key. [Download the offline maker](https://github.com/flowerhai/year-replay/raw/refs/heads/main/make.html) for any browser with JavaScript, including setups without Python. Select English, add dated lines and download the HTML. For an authored story, the optional section accepts JSON from your preferred AI.
+Requires Python 3.9+ for the skill runner. No third-party Python packages or extra API key. [Open the portable maker](https://flowerhai.github.io/year-replay/make.html) for any browser with JavaScript, including setups without Python. Select English, add dated lines and download the HTML. For an offline copy of the maker, use the download button in the [demo](https://flowerhai.github.io/year-replay/) or open make.html in the repository ZIP. For an authored story, the optional section accepts JSON from your preferred AI.
 
 Installation does not guarantee access to chat history. See [supported formats and limits](skills/year-replay/references/inputs.md). Story mode uses your current agent, which may process excerpts remotely. Redaction is best effort. Keep the HTML and working files private. The default card uses aggregate data and a fixed phrase list. Always check the preview.
 
@@ -80,6 +80,7 @@ python3 skills/year-replay/scripts/replay.py render --evidence .replay/demo.json
 ```sh
 python3 -m unittest discover -s tests -v
 python3 tools/build_portable.py
+python3 tools/build_pages.py
 # Optional browser checks require Playwright and Chrome.
 node tests/browser.cjs examples/replay.html .replay/check
 node tests/portable.cjs .replay/portable

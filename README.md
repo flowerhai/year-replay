@@ -8,7 +8,7 @@ Year Replay 把这一年和 AI 的对话做成一盘能翻面的磁带。点开�
 
 [下载虚构样例](https://github.com/flowerhai/year-replay/raw/refs/heads/main/examples/replay.html) · [免安装制作器](https://github.com/flowerhai/year-replay/raw/refs/heads/main/make.html) · [English](#english)
 
-[![虚构示例，煮个蛋，改了一年。Year Replay 交互回放首页](examples/cover.jpg)](https://github.com/flowerhai/year-replay/raw/refs/heads/main/examples/replay.html)
+[![虚构示例，煮个蛋，改了一年。Year Replay 交互回放首页](docs/cover.jpg)](https://github.com/flowerhai/year-replay/raw/refs/heads/main/examples/replay.html)
 
 ## 装进你的 AI 工具
 

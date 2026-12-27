@@ -16,6 +16,35 @@ const {chromium}=require('playwright'), {pathToFileURL}=require('node:url'), fs=
     assert(!overflow,stage+' overflows '+width);
     if([390,1440].includes(width))await p.screenshot({path:path.join(out,stage+width+'.png')})
    }
+   if(await p.locator('#quiz').isVisible()){
+    for(let i=0;i<3;i++){
+     await p.locator('#quiz .choices button').first().click();
+     assert.equal(await p.locator('.choices .right').count(),1);
+     if(!await p.locator('#quiz .result button').count())break;
+     await p.locator('#quiz .result button').click()
+    }
+    assert(await p.locator('#quiz strong').count())
+   }
+   const daily=await p.locator('#calendar button').count();
+   assert(daily>0);
+   for(const tab of await p.locator('.tabs button:visible').all()){
+    await tab.click();assert.equal(await tab.getAttribute('aria-pressed'),'true')
+   }
+   if(await p.locator('.tabs button:visible').count())await p.locator('.tabs button').first().click();
+   await p.locator('#calendar button').first().click();
+   const firstDay=await p.locator('.details').innerText();
+   assert(firstDay);
+   if(daily>1){
+    await p.locator('.browse button').last().click();
+    assert.notEqual(firstDay,await p.locator('.details').innerText())
+   }
+   if(await p.locator('.related button').count())await p.locator('.related button').first().click();
+   await p.locator('nav button').first().click();
+   await p.locator('#clock button').last().click();
+   if([390,1440].includes(width)){
+    await p.locator('.mix').screenshot({path:path.join(out,'mix'+width+'.png')});
+    if(await p.locator('.outcome').count())await p.locator('.outcome').screenshot({path:path.join(out,'outcome'+width+'.png')})
+   }
    await p.locator('#flip').click();
    await p.locator('#flip[aria-label*="B"]').waitFor({timeout:2500});
    const tracks=await p.locator('nav button').count();
@@ -37,6 +66,13 @@ const {chromium}=require('playwright'), {pathToFileURL}=require('node:url'), fs=
     const file=fs.readFileSync(dest);assert.equal(file.readUInt32BE(16),1600);assert.equal(file.readUInt32BE(20),1000)
    };
    if(width===1440)await saved('public');
+   const themes=await p.locator('#flavor option').count();
+   assert(themes>=2);
+   for(let i=1;i<themes;i++){
+    await p.locator('#flavor').selectOption(String(i));
+    assert(!(await p.locator('#caption').inputValue()).includes(secret));
+    if(width===1440)await saved('theme'+i)
+   }
    await p.locator('#reveal').check();
    assert((await p.locator('#caption').inputValue()).includes(secret));
    if(width===1440)await saved('headline');

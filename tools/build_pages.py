@@ -39,7 +39,7 @@ html = html.replace('</main>', '''<button class="ink makeNow" id="endJoin">做�
  <h4>把 Skill 装进常用的 AI 工具</h4>
  <code>npx skills add flowerhai/year-replay --skill year-replay</code>
  <p>在项目目录运行，安装后告诉它「用 year-replay 翻翻我今年的 Codex 记录，找一件反复改过的小事，做成中文 HTML。」把 Codex 换成你选的来源。</p>
- <p>需要 Python 3.9+。故事模式会把摘录交给当前模型。<a href="https://github.com/flowerhai/year-replay">支持的来源与隐私说明 ↗</a></p>
+ <p>需要 Python 3.9+。读取 .zst 需要 zstd 支持。故事模式会把摘录交给当前模型。<a href="https://github.com/flowerhai/year-replay">支持的来源与隐私说明 ↗</a></p>
  <hr>
  <h4>只想用几条回忆试试？</h4>
  <p>制作器只处理你粘贴的内容。每行用日期开头，生成后下载 HTML，就能在本机回放或保存卡片。</p>

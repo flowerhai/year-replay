@@ -14,6 +14,7 @@
   <div class="bar"><span id="stamp" class="mono"></span><button class="ink" id="share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11v6h12v-6M10 13V3M5 8l5-5 5 5"/></svg><span data-i="share"></span></button></div>
 </header>
 <main id="start">
+  <p id="partial" hidden></p>
   <section id="cover">
     <div class="intro">
       <div class="mono redline"><b></b><span id="edition"></span></div>
@@ -44,18 +45,21 @@
       </article>
     </div>
   </section>
+  <section id="quiz" hidden></section>
   <section class="chapter" id="rhythm">
     <div class="heading"><h2 data-i="rhythm"></h2><span class="mono">SIDE B &nbsp; / &nbsp; 12 MO</span></div>
     <div class="twocol">
       <div><h3 id="peak"></h3><div id="bars"></div><small id="range"></small></div>
       <div id="phrase"><div class="mono" id="pname"></div><h3 id="echo"></h3><p id="fact"></p><button class="ink" id="share2" data-i="share"></button></div>
     </div>
+    <div id="extras"></div>
     <details id="scope"><summary data-i="scope"></summary><p id="method"></p></details>
   </section>
 </main>
 <footer><span class="logo"><i></i>Year Replay</span><span id="privacy"></span></footer>
 <dialog id="dialog" aria-labelledby="dtitle">
   <div class="heading"><h3 id="dtitle" data-i="share"></h3><button id="close" aria-label="Close">×</button></div>
+  <select id="flavor" aria-label="卡片主题 / Card theme"></select>
   <canvas id="card" width="1600" height="1000"></canvas>
   <label><input type="checkbox" id="reveal"><span data-i="reveal"></span></label>
   <p id="warning"></p>
@@ -65,6 +69,7 @@
 <noscript>请用启用了 JavaScript 的浏览器打开本地文件。Open this file in a browser with JavaScript enabled.</noscript>
 <script type="application/json" id="data">__REPLAY_DATA__</script>
 <script>__TAPE__
-__PLAYER__</script>
+__PLAYER__
+__EXTRA__</script>
 </body>
 </html>

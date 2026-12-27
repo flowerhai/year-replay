@@ -11,7 +11,8 @@ import sys
 
 from readers import SOURCES, roots, files, read, zone
 
-PHRASES = ("就行", "先别", "还是", "能不能", "再改", "帮我", "有点", "算了", "终于", "不要", "要不", "继续", "重来", "actually", "one more", "can we", "wait", "just", "please", "finally", "try again", "revert", "instead")
+from streams import backend, identify
+from insights import PHRASES, Sessions, calendar, phrase_counts
 
 HOME = Path(__file__).resolve().parents[1]
 CLUE = re.compile(r"原来|终于|结果|居然|不对|算了|还是|又|只要|就行|改回|删|这次|其实|竟然|为什么|笑|啊|我爸|我妈|朋友|后来|成功|"
@@ -55,7 +56,23 @@ def sample(rows, limit):
                 return (3 * (10 <= len(s) <= 160) + min(3, len(CLUE.findall(s)))
                         - 2 * ("[…]" in s) - min(3, freq[s] - 1) - 2 * (len(s) >= 220))
             picks.append(max(window, key=score))
-    return picks
+    # Keep one occurrence of up to three real catchphrases in a large
+    # selection. Replace within the same month to preserve month coverage.
+    if limit >= 36:
+        saved = set()
+        for phrase, hits in freq.most_common():
+            if hits < 2 or len(saved) == 3:
+                break
+            if len(phrase) > 32 or "[…]" in phrase:
+                continue
+            if not any(p[1] == phrase for p in picks):
+                replacement = next(row for row in rows if row[1] == phrase)
+                index = next((i for i,p in enumerate(picks)
+                              if p[0][:7] == replacement[0][:7] and p[1] not in saved), None)
+                if index is not None:
+                    picks[index] = replacement
+            saved.add(phrase)
+    return sorted(picks, key=lambda row: row[0])
 
 
 def collect(args):
@@ -68,24 +85,53 @@ def collect(args):
     if not 12 <= args.limit <= 1200:
         raise ValueError("--limit must be 12–1200.")
     paths, rows, warnings = set(), {}, Counter()
+    sessions, coverage = Sessions(), {}
+    blocked = {"missing_zstd", "damaged_archive", "unreadable", "oversize", "unsupported"}
+    end = None
+    if args.before:
+        from readers import when
+        end = when(args.before, tz)
+    for key in dict.fromkeys(args.source):
+        if not any(root.exists() for root in roots(key)):
+            warnings["missing_source"] += 1
     for key, root in sources:
         if not root.exists() and key == "export":
             raise ValueError("An --input was not found.")
-        if root.is_symlink():
-            warnings["symlink"] += 1
-            continue
-        count = 0
-        for path in files(key, root):
+        report = coverage.setdefault(key, Counter())
+        for path in files(key, root, warnings, args.include_deleted):
             if path.resolve() in paths:
                 continue
             paths.add(path.resolve())
-            count += 1
-            for date, text in read(path, key, yr, tz, warnings):
-                rows[(date, text, SOURCES[key][0])] = None
-        if count:
-            print("%s: %d files" % (key, count), file=sys.stderr)
+            report["found"] += 1
+            if identify(path)[1]:
+                report["compressed"] += 1
+            messages, info = read(path, key, yr, tz, warnings, end)
+            if "exclude" in info:
+                report[info["exclude"]] += 1
+                continue
+            if messages:
+                report["matched"] += 1
+                if key == "codex" and root.name == "archived_sessions":
+                    report["archived"] += 1
+            for stamp, text in messages:
+                rows[(stamp, text, SOURCES[key][0])] = None
+            sessions.add(info, messages)
+    for key, counters in coverage.items():
+        print("%s: %d files (%d compressed), %d with dated entries in scope." %
+              (key, counters["found"], counters["compressed"], counters["matched"]), file=sys.stderr)
+        if not counters["found"] and key != "export":
+            warnings["no_files"] += 1
     if warnings:
-        print("Skipped:", dict(warnings), file=sys.stderr)
+        print("Coverage warnings:", dict(warnings), file=sys.stderr)
+        if warnings["missing_zstd"]:
+            print("Zstandard required. Use Python 3.14+ with compression.zstd, install zstd on PATH, "
+                  "or run python -m pip install backports.zstd in this environment.", file=sys.stderr)
+        if warnings["openclaw_sqlite"]:
+            print("OpenClaw SQLite detected. Supply a dated transcript export for DB-only history.", file=sys.stderr)
+        if warnings["deleted_opt_in"]:
+            print("Tombstoned transcripts excluded. Only use --include-deleted when explicitly requested.", file=sys.stderr)
+        if not args.allow_partial and blocked.intersection(warnings.keys()):
+            raise ValueError("Incomplete scan. Fix the reported inputs or use --allow-partial for a labeled partial replay.")
     if not rows:
         raise ValueError("No usable dated user entries for %s. Check the year, timezone and source. "
                          "Try a .txt with one YYYY-MM-DD memory per line." % yr)
@@ -95,15 +141,27 @@ def collect(args):
     pool = [row for row in rows if any(term in row[1].casefold() for term in focus)] if focus else rows
     if not pool:
         raise ValueError("No matching excerpts for --focus. Keep the original selection or try another phrase.")
+    pool = [row for row in pool if row[1] != "[…]"]
+    if not pool:
+        raise ValueError("Only masked entries. Add dated memories with usable text.")
     picks = sample(pool, args.limit)
-    echoes = Counter(phrase for phrase in PHRASES for _, excerpt, _ in rows
-                     if (phrase in excerpt if not phrase.isascii() else
-                         re.search(r"\b" + phrase + r"\b", excerpt, re.I)))
+    repeats = Counter(text for _, text, _ in rows if len(text) <= 32 and "[…]" not in text)
+    phrases = phrase_counts(rows)
+    review = [] if args.review_out else None
+    activity = calendar(rows)
+    activity.update(sessions.summary(review))
+    activity["maskedLinks"] = sum(text == "[…]" for _, text, _ in rows)
+    if review is not None:
+        write(args.review_out, json.dumps(review, ensure_ascii=False, indent=2), ".json")
     stats = {"year": yr, "tz": args.tz, "count": len(rows), "days": len(dates),
              "monthly": [sum(n for date, n in dates.items() if int(date[5:7]) == m) for m in range(1, 13)],
              "first": min(dates), "last": max(dates), "sources": dict(Counter(t[2] for t in rows)),
-             "skipped": dict(warnings), "echoes": [[word, n] for word, n in echoes.most_common(3) if n > 1]}
-    return {"stats": stats, "picks": [{"id": "R%03d" % i, "date": t[:10], "source": label, "text": text}
+             "skipped": dict(warnings), "echoes": [pair[:2] for pair in phrases[:3]],
+             "voice": phrases[:12], "activity": activity, "coverage": coverage}
+    if end:
+        stats["before"] = end.isoformat()
+    return {"stats": stats, "picks": [{"id": "R%03d" % i, "date": t[:10], "time": t[11:19], "source": label, "text": text,
+                                      **({"copies": repeats[text]} if repeats[text] > 1 else {})}
                                       for i, (t, text, label) in enumerate(picks, 1)]}
 
 
@@ -140,11 +198,26 @@ def build(data, story, lang, demo=False, raw=False):
            "deck": valid_line(story["deck"], 200), "tracks": [], "lang": lang,
            "demo": demo, "raw": raw}
     doc["stats"] = {k: stats[k] for k in ("year", "tz", "count", "days", "first", "last", "monthly", "sources", "skipped", "echoes")}
+    for field in ("activity", "coverage", "voice", "before"):
+        if field in stats:
+            doc["stats"][field] = stats[field]
     if len(stats["monthly"]) != 12 or sum(stats["monthly"]) != stats["count"] or not picks:
         raise ValueError("Inconsistent evidence file.")
     if any(word not in PHRASES or not isinstance(n, int) or n < 2 or n > stats["count"]
            for word, n in stats["echoes"]):
         raise ValueError("Invalid phrase count.")
+    voice = stats.get("voice", [])
+    if any(word not in PHRASES or not isinstance(n, int) or not isinstance(exact, int)
+           or not 0 <= exact <= n <= stats["count"] for word, n, exact in voice):
+        raise ValueError("Invalid phrase statistics.")
+    refrains = story.get("refrains", [])
+    if not isinstance(refrains, list) or len(refrains) > 3:
+        raise ValueError("Choose up to three repeated lines.")
+    for ref in refrains:
+        p = picks.get(ref, {})
+        if not 2 <= p.get("copies", 0) <= stats["count"] or len(p["text"]) > 32:
+            raise ValueError("Expected a short repeated line with a copies count.")
+        doc.setdefault("refrains", []).append([p["text"], p["copies"]])
     for track in story["tracks"]:
         ids = track["refs"]
         if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
@@ -156,7 +229,7 @@ def build(data, story, lang, demo=False, raw=False):
             p = picks[ref]
             if not p["date"].startswith(str(stats["year"]) + "-"):
                 raise ValueError("Reference is outside the selected year.")
-            quotes.append({k: p[k] for k in ("date", "text", "source")})
+            quotes.append({k: p[k] for k in ("date", "time", "text", "source") if k in p})
         doc["tracks"].append({"title": valid_line(track["title"], 64),
                               "body": valid_line(track["body"], 360), "quotes": quotes})
     # Quotes and editorial text are always text nodes. Keep data inert even in script parsing.
@@ -167,7 +240,7 @@ def build(data, story, lang, demo=False, raw=False):
 def template():
     assets = HOME / "assets"
     html = (assets / "replay.html").read_text(encoding="utf-8")
-    for slot, file in (("__CSS__", "style.css"), ("__TAPE__", "tape.js"), ("__PLAYER__", "player.js")):
+    for slot, file in (("__CSS__", "style.css"), ("__TAPE__", "tape.js"), ("__PLAYER__", "player.js"), ("__EXTRA__", "extra.js")):
         html = html.replace(slot, (assets / file).read_text(encoding="utf-8"))
     return html
 
@@ -185,6 +258,12 @@ def main():
         if name != "render":
             parser.add_argument("--year", type=int, help="Default: current local year")
             parser.add_argument("--tz", default="local", help="local, UTC, +08:00 or IANA zone")
+            parser.add_argument("--before", help="Exclusive ISO date/time cutoff in the selected time zone")
+            parser.add_argument("--allow-partial", action="store_true", help="Keep readable files if an archive fails")
+            parser.add_argument("--include-deleted", action="store_true", help="Include archived .jsonl.deleted.* files with permission")
+            parser.set_defaults(review_out=None)
+            if name == "collect":
+                parser.add_argument("--review-out", help="Optional private outcome audit JSON with short masked request/reply excerpts")
             parser.add_argument("--source", action="append", default=[], choices=sorted(set(SOURCES)-{"export"}))
             parser.add_argument("--input", action="append", default=[], help="Export file or dedicated directory")
             parser.add_argument("--focus", action="append", default=[], help="Only sample excerpts containing any of these literal strings. Does not filter stats.")
@@ -198,6 +277,7 @@ def main():
         parser.add_argument("--out", required=True)
     args = cli.parse_args()
     if args.cmd == "discover":
+        print("zstd:", backend() or "not available")
         for key in SOURCES:
             if key != "export":
                 print(key, "present" if any(p.is_dir() and not p.is_symlink() for p in roots(key)) else "-")

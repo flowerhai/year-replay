@@ -29,7 +29,7 @@ class Tests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.env = dict(os.environ, HOME=str(self.root), USERPROFILE=str(self.root), PYTHONUTF8="1")
-        for key in ["CODEX_HOME", "CLAUDE_CONFIG_DIR"]:
+        for key in ["CODEX_HOME", "CLAUDE_CONFIG_DIR", "COPILOT_HOME", "OPENCLAW_STATE_DIR", "PI_CODING_AGENT_DIR"]:
             self.env.pop(key, None)
 
     def save(self, rel, body):

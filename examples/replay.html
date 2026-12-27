@@ -81,6 +81,85 @@ article{padding:21px}article p,#fact{font-size:16px}#controls{gap:12px}#next,.ac
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{header button,.hint,.play,#controls,#list,#share2,dialog{display:none!important}#cover,.chapter{break-inside:avoid}}
+
+/* B-side */
+#quiz,.meter{background:var(--blue);color:white;border-radius:12px;padding:clamp(22px,3.1vw,44px)}
+#quiz{margin-top:64px}
+#quiz h3,.verse h3,.outcome h3{margin:18px 0}
+#quiz small,.meter small{color:#f4f3ff}
+.choices,.result,.label,.tabs,.lines{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.choices button,.result button,.tabs button{border:1px solid;border-radius:50px;padding:12px 18px;font-size:15px}
+.choices button:disabled{opacity:.7;cursor:default}
+.choices .right:disabled,.result button{opacity:1;background:var(--paper);color:var(--blue)}
+#quiz button:focus-visible{outline-color:white}
+.result:not(:empty){margin-top:22px;font-size:17px}
+.result button,.result strong{margin-left:auto}
+#extras{margin-top:48px}#extras small{font-size:13px}
+#extras p{font-size:16px;line-height:1.7;color:#4a4d56}
+.mix,.facts,.verse,.outcome{padding:36px 0;border-top:1px solid var(--line)}
+.mix{display:grid;grid-template-columns:54% 40%;gap:6%}
+.mix>div,.facts>div{min-width:0}
+.label{justify-content:space-between;min-height:36px}
+.tabs{gap:6px}.tabs[hidden]{display:none}.tabs button{font-size:13px;padding:6px 12px}
+.tabs button[aria-pressed=true]{background:var(--black);color:white}
+.mix h3{font-size:clamp(22px,2.05vw,32px);margin:14px 0 9px}
+.grid{margin:24px 0 14px;touch-action:manipulation}
+.grid>div{display:grid;grid-template-columns:26px repeat(31,minmax(0,1fr));gap:3px;align-items:center;margin:3px 0}
+#extras .grid small{font-size:11px}
+.grid button,.grid i{background:#e1ddd2;border-radius:2px;height:clamp(12px,1.25vw,18px);padding:0}
+.grid .selected{outline:2px solid var(--black);outline-offset:1px}
+#extras .details{font-size:14px;min-height:3.6em;font-weight:600;color:var(--black)}
+.clockBox{padding-top:10px}
+.plot{display:flex;align-items:stretch;height:clamp(200px,17vw,252px);gap:1%;margin:24px 0 14px}
+.plot button{padding:0;display:flex;flex-direction:column;justify-content:flex-end;flex:1;min-width:0}
+.plot button i,.voice i{background:var(--blue);display:block;width:100%;border-radius:3px 3px 0 0}
+#extras .plot small{font-size:11px;height:28px;margin-top:8px}
+.plot button:hover i,.plot button:focus i{background:var(--black)}
+.facts,.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:25px}
+.facts b,.meter b{display:block;font-size:clamp(28px,3.3vw,48px);letter-spacing:-.05em;margin:12px 0 6px}
+.facts:empty{display:none}
+#extras .facts p{font-size:14px}
+.meter{margin-bottom:40px}#extras .meter p{color:white}
+#extras .meter p+p{color:#e3edff;font-size:14px;margin-top:8px}
+.lines{margin:22px 0}
+.lines b{display:block;font-size:clamp(19px,1.7vw,26px);color:var(--blue);overflow-wrap:anywhere}
+.lines span{font-weight:600;font-size:14px}
+.voice,.legend{display:grid;grid-template-columns:1fr 1fr;gap:16px 7%;margin:22px 0 8px}
+.voice>div{display:grid;grid-template-columns:6em 1fr 4em;align-items:center;gap:8px}
+.voice>div>div{background:#e2ddcf}.voice i{height:9px;border-radius:1px}
+.voice b{text-align:right;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:19px;margin-top:20px;border-radius:3px;overflow:hidden}
+.legend{grid-template-columns:repeat(3,1fr);margin-bottom:20px}
+.legend>div{display:flex;gap:10px;align-items:center}
+.legend b{margin-left:auto;font-size:20px}
+.legend i{height:12px;width:12px;border-radius:2px}
+#partial{background:#ffe9ce;color:#773215;padding:14px;margin-top:12px}
+#flavor{font:inherit;border:1px solid var(--line);background:#fffdf7;color:inherit;padding:10px;margin-bottom:15px;width:100%;border-radius:6px}
+@media(max-width:960px){
+.mix{display:flex;flex-direction:column;gap:24px}
+.legend{grid-template-columns:1fr 1fr}.voice{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+#quiz{margin-top:36px}.choices{gap:8px}.choices button,.result button{font-size:14px;padding:10px 12px}
+#extras{margin-top:24px}.mix,.facts,.verse,.outcome{padding:25px 0}
+.grid>div{gap:2px;grid-template-columns:19px repeat(31,minmax(0,1fr))}
+.grid button,.grid i{height:15px}.grid .selected{outline-width:1px}
+.tabs button{padding:7px 10px}.tabs{gap:4px}
+.facts{grid-template-columns:repeat(2,1fr);gap:24px 15px}
+#extras p{font-size:15px}.plot{height:185px}.lines{gap:13px}
+.meter b{font-size:clamp(22px,7vw,35px)}.legend{font-size:14px;gap:12px 5%}.legend>div{gap:6px}
+dialog{padding:16px}.legend b{font-size:17px}.legend i{flex-shrink:0;width:9px;height:9px}
+}
+@media(max-width:420px){.legend{grid-template-columns:1fr}.legend>div{border-bottom:1px dotted var(--line);padding-bottom:7px}}
+@media print{#quiz,#extras>.ink{display:none}.mix,.outcome,.verse,.meter{break-inside:avoid}}
+
+.related{display:flex;flex-wrap:wrap;gap:10px}
+.related button{background:#e5e8f4;color:#183596;padding:9px 12px;border-radius:6px;font-size:14px;text-align:left;overflow-wrap:anywhere}
+#extras .details{min-height:2.5em}
+#extras .meter p+p{font-size:15px}
+
+.browse:not([hidden]){display:flex;justify-content:space-between;margin-top:10px}
+.browse button{font-size:14px;padding:9px 0;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -89,6 +168,7 @@ article{padding:21px}article p,#fact{font-size:16px}#controls{gap:12px}#next,.ac
   <div class="bar"><span id="stamp" class="mono"></span><button class="ink" id="share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11v6h12v-6M10 13V3M5 8l5-5 5 5"/></svg><span data-i="share"></span></button></div>
 </header>
 <main id="start">
+  <p id="partial" hidden></p>
   <section id="cover">
     <div class="intro">
       <div class="mono redline"><b></b><span id="edition"></span></div>
@@ -119,18 +199,21 @@ article{padding:21px}article p,#fact{font-size:16px}#controls{gap:12px}#next,.ac
       </article>
     </div>
   </section>
+  <section id="quiz" hidden></section>
   <section class="chapter" id="rhythm">
     <div class="heading"><h2 data-i="rhythm"></h2><span class="mono">SIDE B &nbsp; / &nbsp; 12 MO</span></div>
     <div class="twocol">
       <div><h3 id="peak"></h3><div id="bars"></div><small id="range"></small></div>
       <div id="phrase"><div class="mono" id="pname"></div><h3 id="echo"></h3><p id="fact"></p><button class="ink" id="share2" data-i="share"></button></div>
     </div>
+    <div id="extras"></div>
     <details id="scope"><summary data-i="scope"></summary><p id="method"></p></details>
   </section>
 </main>
 <footer><span class="logo"><i></i>Year Replay</span><span id="privacy"></span></footer>
 <dialog id="dialog" aria-labelledby="dtitle">
   <div class="heading"><h3 id="dtitle" data-i="share"></h3><button id="close" aria-label="Close">×</button></div>
+  <select id="flavor" aria-label="卡片主题 / Card theme"></select>
   <canvas id="card" width="1600" height="1000"></canvas>
   <label><input type="checkbox" id="reveal"><span data-i="reveal"></span></label>
   <p id="warning"></p>
@@ -138,7 +221,7 @@ article{padding:21px}article p,#fact{font-size:16px}#controls{gap:12px}#next,.ac
   <textarea id="caption" readonly hidden></textarea><small role="status" id="status"></small>
 </dialog>
 <noscript>请用启用了 JavaScript 的浏览器打开本地文件。Open this file in a browser with JavaScript enabled.</noscript>
-<script type="application/json" id="data">{"title":["\u716e\u4e2a\u86cb\uff0c","\u6539\u4e86\u4e00\u5e74\u3002"],"deck":"\u4e00\u6708\uff0c\u4f60\u8bf4\u516d\u5206\u534a\uff0c\u4e00\u4e2a\u6309\u94ae\u5c31\u884c\u3002\u5230\u4e86\u5341\u4e8c\u6708\uff0c\u5bb6\u91cc\u4eba\u716e\u9762\u4e5f\u5f97\u5148\u558a\u4e00\u58f0\u300c\u767d\u716e\u86cb\u300d\u3002","tracks":[{"title":"\u4e00\u4e2a\u6309\u94ae\uff0c\u6491\u4e86 38 \u5929","body":"1 \u6708 3 \u65e5\u5b9a\u7684\u9700\u6c42\u5f88\u6734\u7d20\u3002\u5230 2 \u6708 10 \u65e5\uff0c\u4f60\u53d1\u73b0\u4e00\u4ef6\u5199\u4ee3\u7801\u7684\u65f6\u5019\u6ca1\u60f3\u5230\u7684\u4e8b\u3002\n\n\u4f60\u7684\u624b\u662f\u6e7f\u7684\u3002","quotes":[{"date":"2026-01-03","text":"\u5e2e\u6211\u5199\u4e2a\u716e\u86cb\u8ba1\u65f6\u5668\u3002\u516d\u5206\u534a\uff0c\u4e00\u4e2a\u6309\u94ae\u5c31\u884c\u3002","source":"Import"},{"date":"2026-02-10","text":"\u6d17\u5b8c\u9e21\u86cb\u624b\u4e0a\u5168\u662f\u6c34\uff0c\u80fd\u4e0d\u80fd\u558a\u4e00\u58f0\u5f00\u59cb\u5c31\u8ba1\u65f6\uff1f","source":"Import"}]},{"title":"\u7b2c\u4e00\u4e2a\u54cd\u5e94\u7684\uff0c\u5c45\u7136\u662f\u7535\u89c6","body":"\u4f60\u5bf9\u7740\u53a8\u623f\u558a\u4e86\u4e00\u58f0\u300c\u5f00\u59cb\u300d\u3002\u5ba2\u5385\u90a3\u53f0\u4e5f\u6ca1\u95f2\u7740\u3002\n\n\u7b2c\u4e8c\u5929\uff0c\u5bb6\u91cc\u591a\u4e86\u4e00\u53e5\u4f60\u89c9\u5f97\u5e73\u65f6\u7edd\u5bf9\u6ca1\u4eba\u4f1a\u8bf4\u7684\u53e3\u4ee4\u3002","quotes":[{"date":"2026-02-11","text":"\u8bed\u97f3\u8bd5\u8fc7\u4e86\uff0c\u6211\u558a\u5f00\u59cb\uff0c\u5ba2\u5385\u7684\u7535\u89c6\u4e5f\u5f00\u59cb\u4e86\u3002","source":"Import"},{"date":"2026-02-12","text":"\u53e3\u4ee4\u6362\u6210\u300c\u767d\u716e\u86cb\u300d\u5427\uff0c\u5bb6\u91cc\u6ca1\u4eba\u5e73\u65f6\u4f1a\u8fd9\u4e48\u8bf4\u3002","source":"Import"}]},{"title":"\u5dee\u70b9\u88ab\u53bb\u91cd\u7684\u4e8c\u5341\u5f20\u732b","body":"\u4e09\u6708\uff0c\u53e6\u4e00\u4ef6\u5c0f\u4e8b\u4e5f\u4ece\u300c\u5c31\u884c\u300d\u5f00\u59cb\u3002\u7167\u7247\u53ea\u7559\u6700\u6e05\u695a\u7684\u4e00\u5f20\u5c31\u884c\u3002\n\n\u597d\u5728\u4f60\u591a\u770b\u4e86\u4e00\u773c\u3002\u628a\u90a3\u4e8c\u5341\u5f20\u8fde\u8d77\u6765\uff0c\u732b\u8033\u6735\u6b63\u597d\u4ece\u5de6\u8f6c\u5230\u53f3\u3002","quotes":[{"date":"2026-03-01","text":"\u5e2e\u6211\u7ed9\u76f8\u518c\u53bb\u91cd\uff0c\u53ea\u7559\u6700\u6e05\u695a\u7684\u90a3\u5f20\u5c31\u884c\u3002","source":"Import"},{"date":"2026-03-02","text":"\u7b49\u4e00\u4e0b\uff0c\u90a3\u4e8c\u5341\u5f20\u4e00\u6a21\u4e00\u6837\u7684\u732b\u5148\u522b\u5220\u3002","source":"Import"},{"date":"2026-03-02","text":"\u6211\u770b\u4e86\u4e0b\uff0c\u8033\u6735\u662f\u4ece\u5de6\u8fb9\u4e00\u70b9\u70b9\u8f6c\u5230\u53f3\u8fb9\u7684\u3002\u80fd\u4e0d\u80fd\u505a\u6210\u52a8\u56fe\uff1f","source":"Import"}]},{"title":"\u5220\u6389\u8bed\u97f3\u7684\u7b2c 44 \u5929","body":"8 \u6708 20 \u65e5\uff0c\u4f60\u7ec8\u4e8e\u628a\u8bed\u97f3\u5220\u4e86\u300210 \u6708 3 \u65e5\uff0c\u4e00\u6761\u53cd\u9988\u8ba9\u5b83\u91cd\u56de\u9700\u6c42\u5355\u3002\n\n\u90a3\u5929\uff0c\u4f60\u7238\u5bf9\u7740\u9505\u558a\u4e86\u4e09\u904d\u767d\u716e\u86cb\u3002","quotes":[{"date":"2026-08-20","text":"\u5df2\u7ecf\u5220\u4e86\u8bed\u97f3\u3002\u73b0\u5728\u9996\u9875\u5c31\u4e00\u4e2a\u6309\u94ae\uff0c\u987a\u773c\u591a\u4e86\u3002","source":"Import"},{"date":"2026-10-03","text":"\u80fd\u4e0d\u80fd\u628a\u8bed\u97f3\u52a0\u56de\u6765\uff1f\u6211\u7238\u4eca\u5929\u5bf9\u7740\u9505\u558a\u4e86\u4e09\u904d\u767d\u716e\u86cb\u3002","source":"Import"},{"date":"2026-10-04","text":"\u8fd8\u662f\u7528\u539f\u6765\u7684\u53e3\u4ee4\u5c31\u884c\u3002\u4ed6\u8bb0\u4f4f\u4e86\uff0c\u522b\u6539\u3002","source":"Import"}]},{"title":"\u767d\u716e\u86cb\uff0c\u4e09\u5206\u949f","body":"\u5341\u4e00\u6708\uff0c\u7238\u7238\u5f00\u59cb\u7528\u716e\u86cb\u7684\u53e3\u4ee4\u716e\u9762\u3002\u4f60\u60f3\u7ed9\u9762\u7559\u4e09\u5206\u949f\u3002\n\n\u5341\u4e8c\u6708\u90a3\u6761\u8bb0\u5f55\u91cc\uff0c\u8ba1\u65f6\u5668\u5f97\u5148\u542c\u61c2\u4e00\u53e5\u300c\u767d\u716e\u86cb\u300d\uff0c\u518d\u95ee\u4e00\u53e5\uff0c\u4eca\u5929\u5403\u86cb\u8fd8\u662f\u5403\u9762\uff1f","quotes":[{"date":"2026-11-17","text":"\u6211\u7238\u73b0\u5728\u8fde\u716e\u9762\u4e5f\u558a\u767d\u716e\u86cb\u3002","source":"Import"},{"date":"2026-12-03","text":"\u5e2e\u6211\u7559\u4e00\u4e2a\u716e\u9762\u6a21\u5f0f\uff0c\u4e09\u5206\u949f\u5c31\u884c\u3002","source":"Import"},{"date":"2026-12-23","text":"\u522b\u6539\u53e3\u4ee4\u3002\u558a\u5b8c\u767d\u716e\u86cb\u518d\u8ba9\u4ed6\u9009\u716e\u9762\u8fd8\u662f\u716e\u86cb\u3002","source":"Import"}]}],"lang":"zh","demo":true,"raw":false,"stats":{"year":2026,"tz":"UTC","count":25,"days":24,"first":"2026-01-03","last":"2026-12-23","monthly":[3,4,4,2,1,2,0,2,2,2,1,2],"sources":{"Import":25},"skipped":{},"echoes":[["\u5c31\u884c",8],["\u80fd\u4e0d\u80fd",5],["\u5e2e\u6211",5]]}}</script>
+<script type="application/json" id="data">{"title":["\u716e\u4e2a\u86cb\uff0c","\u6539\u4e86\u4e00\u5e74\u3002"],"deck":"\u4e00\u6708\uff0c\u4f60\u8bf4\u516d\u5206\u534a\uff0c\u4e00\u4e2a\u6309\u94ae\u5c31\u884c\u3002\u5230\u4e86\u5341\u4e8c\u6708\uff0c\u5bb6\u91cc\u4eba\u716e\u9762\u4e5f\u5f97\u5148\u558a\u4e00\u58f0\u300c\u767d\u716e\u86cb\u300d\u3002","tracks":[{"title":"\u4e00\u4e2a\u6309\u94ae\uff0c\u6491\u4e86 38 \u5929","body":"1 \u6708 3 \u65e5\u5b9a\u7684\u9700\u6c42\u5f88\u6734\u7d20\u3002\u5230 2 \u6708 10 \u65e5\uff0c\u4f60\u53d1\u73b0\u4e00\u4ef6\u5199\u4ee3\u7801\u7684\u65f6\u5019\u6ca1\u60f3\u5230\u7684\u4e8b\u3002\n\n\u4f60\u7684\u624b\u662f\u6e7f\u7684\u3002","quotes":[{"date":"2026-01-03","time":"07:04:00","text":"\u5e2e\u6211\u5199\u4e2a\u716e\u86cb\u8ba1\u65f6\u5668\u3002\u516d\u5206\u534a\uff0c\u4e00\u4e2a\u6309\u94ae\u5c31\u884c\u3002","source":"Import"},{"date":"2026-02-10","time":"07:03:00","text":"\u6d17\u5b8c\u9e21\u86cb\u624b\u4e0a\u5168\u662f\u6c34\uff0c\u80fd\u4e0d\u80fd\u558a\u4e00\u58f0\u5f00\u59cb\u5c31\u8ba1\u65f6\uff1f","source":"Import"}]},{"title":"\u7b2c\u4e00\u4e2a\u54cd\u5e94\u7684\uff0c\u5c45\u7136\u662f\u7535\u89c6","body":"\u4f60\u5bf9\u7740\u53a8\u623f\u558a\u4e86\u4e00\u58f0\u300c\u5f00\u59cb\u300d\u3002\u5ba2\u5385\u90a3\u53f0\u4e5f\u6ca1\u95f2\u7740\u3002\n\n\u7b2c\u4e8c\u5929\uff0c\u5bb6\u91cc\u591a\u4e86\u4e00\u53e5\u4f60\u89c9\u5f97\u5e73\u65f6\u7edd\u5bf9\u6ca1\u4eba\u4f1a\u8bf4\u7684\u53e3\u4ee4\u3002","quotes":[{"date":"2026-02-11","time":"07:21:00","text":"\u8bed\u97f3\u8bd5\u8fc7\u4e86\uff0c\u6211\u558a\u5f00\u59cb\uff0c\u5ba2\u5385\u7684\u7535\u89c6\u4e5f\u5f00\u59cb\u4e86\u3002","source":"Import"},{"date":"2026-02-12","time":"07:11:00","text":"\u53e3\u4ee4\u6362\u6210\u300c\u767d\u716e\u86cb\u300d\u5427\uff0c\u5bb6\u91cc\u6ca1\u4eba\u5e73\u65f6\u4f1a\u8fd9\u4e48\u8bf4\u3002","source":"Import"}]},{"title":"\u5dee\u70b9\u88ab\u53bb\u91cd\u7684\u4e8c\u5341\u5f20\u732b","body":"\u4e09\u6708\uff0c\u53e6\u4e00\u4ef6\u5c0f\u4e8b\u4e5f\u4ece\u300c\u5c31\u884c\u300d\u5f00\u59cb\u3002\u7167\u7247\u53ea\u7559\u6700\u6e05\u695a\u7684\u4e00\u5f20\u5c31\u884c\u3002\n\n\u597d\u5728\u4f60\u591a\u770b\u4e86\u4e00\u773c\u3002\u628a\u90a3\u4e8c\u5341\u5f20\u8fde\u8d77\u6765\uff0c\u732b\u8033\u6735\u6b63\u597d\u4ece\u5de6\u8f6c\u5230\u53f3\u3002","quotes":[{"date":"2026-03-01","time":"11:12:00","text":"\u5e2e\u6211\u7ed9\u76f8\u518c\u53bb\u91cd\uff0c\u53ea\u7559\u6700\u6e05\u695a\u7684\u90a3\u5f20\u5c31\u884c\u3002","source":"Import"},{"date":"2026-03-02","time":"22:04:00","text":"\u7b49\u4e00\u4e0b\uff0c\u90a3\u4e8c\u5341\u5f20\u4e00\u6a21\u4e00\u6837\u7684\u732b\u5148\u522b\u5220\u3002","source":"Import"},{"date":"2026-03-02","time":"22:07:00","text":"\u6211\u770b\u4e86\u4e0b\uff0c\u8033\u6735\u662f\u4ece\u5de6\u8fb9\u4e00\u70b9\u70b9\u8f6c\u5230\u53f3\u8fb9\u7684\u3002\u80fd\u4e0d\u80fd\u505a\u6210\u52a8\u56fe\uff1f","source":"Import"}]},{"title":"\u5220\u6389\u8bed\u97f3\u7684\u7b2c 44 \u5929","body":"8 \u6708 20 \u65e5\uff0c\u4f60\u7ec8\u4e8e\u628a\u8bed\u97f3\u5220\u4e86\u300210 \u6708 3 \u65e5\uff0c\u4e00\u6761\u53cd\u9988\u8ba9\u5b83\u91cd\u56de\u9700\u6c42\u5355\u3002\n\n\u90a3\u5929\uff0c\u4f60\u7238\u5bf9\u7740\u9505\u558a\u4e86\u4e09\u904d\u767d\u716e\u86cb\u3002","quotes":[{"date":"2026-08-20","time":"06:59:00","text":"\u5df2\u7ecf\u5220\u4e86\u8bed\u97f3\u3002\u73b0\u5728\u9996\u9875\u5c31\u4e00\u4e2a\u6309\u94ae\uff0c\u987a\u773c\u591a\u4e86\u3002","source":"Import"},{"date":"2026-10-03","time":"07:23:00","text":"\u80fd\u4e0d\u80fd\u628a\u8bed\u97f3\u52a0\u56de\u6765\uff1f\u6211\u7238\u4eca\u5929\u5bf9\u7740\u9505\u558a\u4e86\u4e09\u904d\u767d\u716e\u86cb\u3002","source":"Import"},{"date":"2026-10-04","time":"07:32:00","text":"\u8fd8\u662f\u7528\u539f\u6765\u7684\u53e3\u4ee4\u5c31\u884c\u3002\u4ed6\u8bb0\u4f4f\u4e86\uff0c\u522b\u6539\u3002","source":"Import"}]},{"title":"\u767d\u716e\u86cb\uff0c\u4e09\u5206\u949f","body":"\u5341\u4e00\u6708\uff0c\u7238\u7238\u5f00\u59cb\u7528\u716e\u86cb\u7684\u53e3\u4ee4\u716e\u9762\u3002\u4f60\u60f3\u7ed9\u9762\u7559\u4e09\u5206\u949f\u3002\n\n\u5341\u4e8c\u6708\u90a3\u6761\u8bb0\u5f55\u91cc\uff0c\u8ba1\u65f6\u5668\u5f97\u5148\u542c\u61c2\u4e00\u53e5\u300c\u767d\u716e\u86cb\u300d\uff0c\u518d\u95ee\u4e00\u53e5\uff0c\u4eca\u5929\u5403\u86cb\u8fd8\u662f\u5403\u9762\uff1f","quotes":[{"date":"2026-11-17","time":"11:13:00","text":"\u6211\u7238\u73b0\u5728\u8fde\u716e\u9762\u4e5f\u558a\u767d\u716e\u86cb\u3002","source":"Import"},{"date":"2026-12-03","time":"12:17:00","text":"\u5e2e\u6211\u7559\u4e00\u4e2a\u716e\u9762\u6a21\u5f0f\uff0c\u4e09\u5206\u949f\u5c31\u884c\u3002","source":"Import"},{"date":"2026-12-23","time":"12:27:00","text":"\u522b\u6539\u53e3\u4ee4\u3002\u558a\u5b8c\u767d\u716e\u86cb\u518d\u8ba9\u4ed6\u9009\u716e\u9762\u8fd8\u662f\u716e\u86cb\u3002","source":"Import"}]}],"lang":"zh","demo":true,"raw":false,"stats":{"year":2026,"tz":"UTC","count":25,"days":24,"first":"2026-01-03","last":"2026-12-23","monthly":[3,4,4,2,1,2,0,2,2,2,1,2],"sources":{"Import":25},"skipped":{},"echoes":[["\u5c31\u884c",8],["\u80fd\u4e0d\u80fd",5],["\u5e2e\u6211",5]],"activity":{"daily":{"2026-01-03":1,"2026-01-04":1,"2026-01-26":1,"2026-02-10":1,"2026-02-11":1,"2026-02-12":1,"2026-02-16":1,"2026-03-01":1,"2026-03-02":2,"2026-03-07":1,"2026-04-12":1,"2026-04-16":1,"2026-05-01":1,"2026-06-23":1,"2026-06-24":1,"2026-08-19":1,"2026-08-20":1,"2026-09-03":1,"2026-09-04":1,"2026-10-03":1,"2026-10-04":1,"2026-11-17":1,"2026-12-03":1,"2026-12-23":1},"hours":[0,0,0,0,0,0,2,10,3,0,0,2,3,0,0,0,0,0,0,2,0,1,2,0],"week":[4,3,4,5,2,3,4],"streak":[3,"2026-02-10","2026-02-12"],"burst":[2,"2026-03-02T22:04:00+00:00","2026-03-02T22:07:00+00:00"],"threads":0,"outcomes":{},"sessionsByDate":{},"starts":{},"folders":0,"longest":0,"gap":null,"tokens":{},"metered":0,"cacheHits":0,"cacheMeasured":0,"maskedLinks":0},"coverage":{"export":{"found":1,"matched":1}},"voice":[["\u5c31\u884c",8,0],["\u80fd\u4e0d\u80fd",5,0],["\u5e2e\u6211",5,0],["\u8fd8\u662f",3,0]]}}</script>
 <script>// A hand-drawn Type I cassette, shared by the player and the local PNG encoder.
 const ink='#161b26', paper='#fff6da', red='#f44c20', blue='#244ac9';
 const sans='"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif';
@@ -319,7 +402,7 @@ if(echoes.length){
   put('fact',t('在 '+number(n)+' 条记录里读到了它。'+(echoes.length>1?'还有'+echoes.slice(1).map(([p,v])=>'「'+p+'」'+number(v)+' 条').join('、')+'。':''),
     'Found in '+number(n)+' entries.'+(echoes.length>1?' Also in rotation: '+echoes.slice(1).map(([p,v])=>'“'+p+'” × '+v).join(', ')+'.':'')));
   heading=zh?[n+' 条里都有',quote]:['On repeat:',quote];
-  tag=t('同一条记录里出现多次也只算一条。',n+' entries with this phrase.')
+  tag=t('每条发言只算一次。',n+' entries with this phrase.')
 }else{
   put('pname',t('记忆切片  /  MIX','IN THE MIX'));
   put('echo',t(days+' 天',days+(days===1?' day':' days')));
@@ -355,12 +438,12 @@ $('flip').onclick=()=>{
 function play(idx){
   current=idx;
   let item=tracks[idx];
-  put('which','TRACK '+pad(idx+1)+'   /   '+item.quotes[0].date.replaceAll('-','.'));
+  put('which','TRACK '+pad(idx+1)+'   /   '+item.quotes[0].date.replaceAll('-','.')+(item.quotes[0].time?'  '+item.quotes[0].time:''));
   put('name',item.title);put('body',item.body);$('notes').open=false;$('notes').hidden=raw;
   $('quotes').replaceChildren();
   item.quotes.forEach(q=>{
     const block=make($('quotes'),'blockquote');
-    make(block,'small',q.date+'   /   '+q.source);
+    make(block,'small',q.date+(q.time?' '+q.time:'')+'   /   '+q.source);
     make(block,'div',q.text)
   });
   $('progress').replaceChildren();
@@ -384,21 +467,30 @@ $('next').onclick=()=>{
   play(current+1);
   if($('stories').getBoundingClientRect().top<0)$('stories').scrollIntoView()
 };
+const themes=[];
+function addTheme(name,lines,caption){
+  make($('flavor'),'option',name).value=String(themes.length);
+  themes.push([lines,caption])
+}
+addTheme(t('年度封面','Annual mix'),heading,tag);
+$('flavor').onchange=refresh;
 function refresh(){
   const custom=$('reveal').checked;
-  const lines=custom?title:heading;
-  const note=custom?t('年度选集  /  '+tracks.length+' 段回忆','Personal mix  /  '+tracks.length+' tracks'):tag;
+  $('flavor').disabled=custom;
+  const [pick,detail]=themes[$('flavor').selectedIndex]||themes[0];
+  const lines=custom?title:pick;
+  const note=custom?(!$('partial').hidden?t('部分记录 · ','Partial · '):'')+t('年度选集  /  '+tracks.length+' 段回忆','Personal mix  /  '+tracks.length+' tracks'):detail;
   drawCard($('card'),{year,count,days,heading:lines,tag:note,zh,demo});
   $('card').setAttribute('aria-label',lines.join(' ')+'. '+note);
   put('warning',custom?t('标题已加入。请检查人名、公司名和敏感细节。','Title included. Check for names and private details.'):
     t('仅包含统计、固定短语和项目地址。请只发卡片，完整 HTML 含私人摘录。','Only stats, preset phrases and the project URL. Keep the HTML private.'));
   $('caption').value=(demo?t('【虚构样例】','[Fictional demo] '):'')+lines.join(zh?'':' ')+
-    t('\n这是我的 '+year+' AI 年度回放。你的磁带里录了什么？','\nMy '+year+' with AI. What’s on your tape?')+
+    (custom?'':'\n'+note)+t('\n我的 '+year+' AI 年度回放。换你猜猜，自己最常对 AI 说什么？','\nMy '+year+' with AI. What do you say on repeat?')+
     '\nhttps://github.com/flowerhai/year-replay';
   $('caption').hidden=true;put('status','')
 }
 $('share').onclick=$('share2').onclick=()=>{
-  $('reveal').checked=false;refresh();$('dialog').showModal()
+  $('reveal').checked=false;$('flavor').selectedIndex=Number($('flavor').dataset.favorite||0);refresh();$('dialog').showModal()
 };
 $('close').onclick=()=>$('dialog').close();
 $('reveal').onchange=refresh;
@@ -411,6 +503,273 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('caption').value);put('status',t('配文已复制。','Caption copied.'))}
   catch{ $('caption').hidden=false;$('caption').select();put('status',t('请手动复制上面的文字。','Select and copy the text above.')) }
 };
+
+// Aggregate-only B-side. Never put a private excerpt into a public theme.
+function mix(a){
+  const root=$('extras'), sum=arr=>arr.reduce((x,y)=>x+y,0);
+  const peak=obj=>Object.entries(obj).sort((a,b)=>b[1]-a[1])[0];
+  const md=d=>zh?Number(d.slice(5,7))+' 月 '+Number(d.slice(8,10))+' 日':d.slice(5,10);
+  const entries=n=>number(n)+t(' 条',n===1?' entry':' entries');
+  const themesOfDay=[['daily',t('发言','Entries')],['sessionsByDate',t('对话','Threads')],['tokens','Tokens']].filter(([k])=>a[k]&&Object.keys(a[k]).length);
+  const [date,dn]=peak(a.daily), [streak,from,to]=a.streak;
+  const timed=sum(a.hours), hour=a.hours.indexOf(Math.max(...a.hours));
+  const clock=h=>pad(h)+':00', time=h=>clock(h)+'–'+pad(h)+':59';
+  const dow=t(['周一','周二','周三','周四','周五','周六','周日'],['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']);
+  const week=a.week.indexOf(Math.max(...a.week));
+  const pct=(n,total)=>(100*n/total).toFixed(1)+'%';
+  const voice=s.voice||[], exact=[...voice].sort((a,b)=>b[2]-a[2])[0];
+  const quote=p=>t('「'+p+'」','“'+p+'”');
+  const quiz=[];
+  function question(prompt,items,labels,answer){
+    const rank=items.map((n,i)=>[i,n]).sort((a,b)=>b[1]-a[1]);
+    if(rank.length<3||rank[0][1]===rank[1][1])return;
+    const choices=rank.slice(0,3).map(p=>p[0]).sort((a,b)=>a-b);
+    quiz.push({prompt,choices:choices.map(i=>labels[i]),key:choices.indexOf(rank[0][0]),answer})
+  }
+  if(timed)question(t('你最常在哪个时段出没？','Which hour got the most entries?'),a.hours,a.hours.map((_,h)=>time(h)),
+    time(hour)+'   /   '+entries(a.hours[hour])+'   ·   '+pct(a.hours[hour],timed));
+  if(voice.length>=3)question(t('哪句话出现的次数最多？','Which phrase shows up most?'),voice.map(r=>r[1]),voice.map(r=>quote(r[0])),
+    quote(voice[0][0])+'   /   '+entries(voice[0][1]));
+  question(t('哪天最容易打开话匣子？','Which weekday got the most entries?'),a.week,dow,dow[week]+'   /   '+entries(a.week[week]));
+  if(quiz.length&&count>=6){
+    const box=$('quiz');box.hidden=false;
+    let i=0,score=0;
+    function ask(){
+      box.replaceChildren();
+      const q=quiz[i];
+      make(box,'small','POP QUIZ   /   '+pad(i+1)+' — '+pad(quiz.length));
+      make(box,'h3',q.prompt);
+      const choices=make(box,'div',null,'choices'),result=make(box,'div',null,'result');
+      result.setAttribute('aria-live','polite');
+      q.choices.forEach((v,j)=>{
+        const b=make(choices,'button',v);
+        b.onclick=()=>{
+          for(const btn of choices.children)btn.disabled=true;
+          choices.children[q.key].classList.add('right');
+          if(j===q.key)score++;
+          const done=i===quiz.length-1;
+          make(result,'span',(j===q.key?t('猜中了！ ','Got it! '):t('答案是 ','It was '))+q.answer);
+          if(done)make(result,'strong',t('答对 ','Score ')+score+' / '+quiz.length);
+          else make(result,'button',t('下一题 →','Next →')).onclick=()=>{i++;ask();box.querySelector('.choices button').focus({preventScroll:true})}
+        }
+      })
+    }
+    ask()
+  }
+  addTheme(t('最忙的一天','Peak day'),[md(date),t('发了 '+number(dn)+' 条',entries(dn))],t('全年单日最多','My busiest day on tape'));
+  if(streak>1)addTheme(t('最长连击','Streak'),t(['连续 '+streak+' 天，','天天都来。'],[streak+' days','in a row.']),from+' — '+to);
+  if(timed)addTheme(t('出没时间','Peak hour'),[t('我最常出没在','Find me at'),time(hour)],entries(a.hours[hour])+'   /   '+pct(a.hours[hour],timed));
+  if(exact&&exact[2]>=2){
+    const [phrase,total,alone]=exact;
+    addTheme(t('复读机','On repeat'),t(['有 '+number(alone)+' 次，','我只说'+quote(phrase)],['Just '+quote(phrase),number(alone)+' times.']),
+      t('算上长句，一共 '+number(total)+' 条。','In '+number(total)+' messages in all.'));
+    if(alone>=4){
+      put('pname',t('年度快捷键  /  ON REPEAT','MY SHORTCUT'));
+      put('echo',quote(phrase));
+      put('fact',t(number(total)+' 条发言里出现过这句话。其中 '+number(alone)+' 次，你打完这句就按了发送。',
+        'It appeared in '+number(total)+' entries. In '+number(alone)+', that was the whole message.'));
+      $('flavor').dataset.favorite=String(themes.length-1)
+    }
+  }
+  if(a.threads){
+    const [busy,n]=peak(a.sessionsByDate);
+    addTheme(t('多线并行','Most threads'),[md(busy),t('聊了 '+n+' 个对话',n+' threads')],t('这天的聊天窗口有点忙。','My busiest day by thread count.'))
+  }
+  const box=make(root,'div',null,'mix');
+  const calendar=make(box,'div',null,'calendar');
+  const label=make(calendar,'div',null,'label');
+  make(label,'small','01   /   REWIND');
+  const tabs=make(label,'div',null,'tabs');
+  const value=make(calendar,'h3'), details=make(calendar,'p');
+  const grid=make(calendar,'div',null,'grid');
+  grid.id='calendar';
+  const detail=make(calendar,'p',null,'details');
+  detail.setAttribute('aria-live','polite');
+  const jump=make(calendar,'div',null,'related');
+  const browse=make(calendar,'div',null,'browse');
+  const earlier=make(browse,'button',t('← 上一个日期','← Previous date'));
+  const later=make(browse,'button',t('下一个日期 →','Next date →'));
+  function related(d){
+    jump.replaceChildren();
+    tracks.forEach((track,i)=>{
+      if(track.quotes.some(q=>q.date===d)){
+        const btn=make(jump,'button','▶  '+track.title);
+        btn.onclick=()=>{play(i);$('stories').scrollIntoView()}
+      }
+    })
+  }
+  const dayInfo=d=>{
+    const text=[d, entries(a.daily[d]||0)];
+    if(a.sessionsByDate?.[d])text.push(a.sessionsByDate[d]+t(' 段对话',' threads'));
+    if(a.tokens?.[d])text.push(number(a.tokens[d])+' tokens');
+    return text.join('   ·   ')
+  };
+  function draw(metric){
+    const values=a[metric], [best,n]=peak(values);
+    [...tabs.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===metric)));
+    value.textContent=md(best)+'   /   '+(metric==='tokens'?number(n)+' tokens':metric==='daily'?entries(n):n+t(' 段对话',' threads'));
+    details.textContent=({daily:t('发言最多的一天。点亮的日期都可以翻看。','Most entries in one day. Select any colored date.'),
+      tokens:t('用量最高的一天。仅统计可读的 Codex 计数。','Peak usage in recorded Codex counters.'),
+      sessionsByDate:t('这一天，你在最多的对话里发了消息。','The most threads you wrote in on one day.')})[metric];
+    grid.replaceChildren();
+    const cells=[];
+    let currentDay=best;
+    function select(cell,d){
+      cells.forEach(b=>b.classList.toggle('selected',b===cell));
+      detail.textContent=dayInfo(d);currentDay=d;related(d)
+    }
+    for(let m=1;m<=12;m++){
+      const row=make(grid,'div');
+      make(row,'small',pad(m));
+      const last=new Date(Date.UTC(year,m,0)).getUTCDate();
+      for(let day=1;day<=last;day++){
+        const d=year+'-'+pad(m)+'-'+pad(day), v=values[d];
+        const el=make(row,v?'button':'i');
+        if(v){
+          cells.push(el);
+          el.style.background=v===n?red:'rgba(37,74,201,'+(.25+.75*Math.sqrt(v/n))+')';
+          el.dataset.day=d;el.title=dayInfo(d);el.setAttribute('aria-label',el.title);
+          el.onclick=el.onfocus=()=>select(el,d);
+          el.onpointerenter=()=>{detail.textContent=dayInfo(d)};
+          el.onpointerleave=()=>{const selected=grid.querySelector('.selected');if(selected)detail.textContent=selected.title};
+          if(d===best)select(el,d)
+        }
+      }
+    }
+    function move(delta){
+      const i=cells.findIndex(b=>b.dataset.day===currentDay);
+      cells[(i+cells.length+delta)%cells.length].click()
+    }
+    earlier.onclick=()=>move(-1);later.onclick=()=>move(1);browse.hidden=cells.length<2
+  }
+  for(const [key,name] of themesOfDay){
+    const btn=make(tabs,'button',name);
+    btn.dataset.metric=key;btn.onclick=()=>draw(key)
+  }
+  if(themesOfDay.length===1)tabs.hidden=true;
+  draw('daily');
+  const clockBox=make(box,'div',null,'clockBox');
+  make(clockBox,'small','02   /   '+(timed?'24 HOURS':'7 DAYS'));
+  const bar=timed?a.hours:a.week, top=Math.max(...bar),idx=bar.indexOf(top);
+  const readout=make(clockBox,'h3');
+  const counts=make(clockBox,'p');
+  const plot=make(clockBox,'div',null,'plot');
+  plot.id='clock';
+  bar.forEach((v,i)=>{
+    const b=make(plot,'button'),line=make(b,'i');
+    const label=timed?time(i):dow[i];
+    b.setAttribute('aria-label',label+' · '+entries(v));
+    line.style.height=Math.max(1,100*v/top)+'%';
+    if(v===top)line.style.background=red;
+    make(b,'small',timed?(i%4?'':pad(i)):(zh?dow[i].slice(-1):dow[i].slice(0,2)));
+    b.onfocus=b.onclick=b.onpointerenter=()=>{
+      readout.textContent=label+'   /   '+entries(v);
+      counts.textContent=(v===top?t('最高峰 · ','Peak · '):'')+pct(v,timed||count)+t(timed?' 的带时间发言':' 的全年记录',timed?' of timed entries':' of entries')
+    };
+    if(i===idx)b.onclick()
+  });
+  make(clockBox,'p',t('全年'+dow[week]+'的发言最多，共 '+a.week[week]+' 条。',dow[week]+' led with '+entries(a.week[week])+'.')+
+    (timed&&timed<count?t(' 其中有 '+(count-timed)+' 条全年记录缺少时刻，小时图已略过。',' Hourly chart excludes '+(count-timed)+' date-only entries.'):''));
+  const facts=make(root,'div',null,'facts');
+  function fact(label,num,explain){
+    const slot=make(facts,'div');make(slot,'small',label);make(slot,'b',num);make(slot,'p',explain)
+  }
+  if(streak>1)fact(t('最长连击','Longest streak'),streak+t(' 天',' days'),from.slice(5)+' — '+to.slice(5));
+  const burst=a.burst;
+  if(burst&&burst[0]>1)fact(t('最热闹的十分钟','Busiest ten minutes'),entries(burst[0]),
+    burst[1].slice(5,10)+'  '+burst[1].slice(11,19)+' – '+(burst[1].slice(0,10)===burst[2].slice(0,10)?'':burst[2].slice(5,10)+'  ')+burst[2].slice(11,19));
+  if(a.longest)fact(t('聊得最长的一次','Longest thread'),entries(a.longest),t('同一段对话里你的发言','Your entries in one thread'));
+  if(a.gap&&a.gap[0]>1)fact(t('最久的一次回坑','Longest comeback'),a.gap[0]+t(' 天',' days'),a.gap[1].slice(5)+' → '+a.gap[2].slice(5)+t(' 又聊起同一段对话',' · same thread'));
+  if(a.metered){
+    const total=sum(Object.values(a.tokens));
+    const [peakDay,v]=peak(a.tokens);
+    const p=make(root,'div',null,'meter');
+    make(p,'small','CODEX  /  TOKENS');
+    make(p,'b',number(total));
+    make(p,'p',t('有用量记录的 '+a.metered+' 段对话，单日最高在 '+md(peakDay)+'，记录了 '+number(v)+' tokens。',a.metered+' metered threads. Peak on '+peakDay+' with '+number(v)+' tokens.'));
+    if(a.cacheMeasured){
+      const ratio=pct(a.cacheHits,a.cacheMeasured);
+      make(p,'p',t('其中有 '+number(a.cacheMeasured)+' tokens 可区分缓存，缓存输入占 '+ratio+'。',ratio+' cached input across '+number(a.cacheMeasured)+' tokens with cache data.'))
+    }
+    if(peakDay!==date&&a.daily[peakDay]&&a.daily[peakDay]<dn&&a.tokens[date]&&v/a.tokens[date]>1.05){
+      const multiple=(v/a.tokens[date]).toFixed(1);
+      make(p,'p',t('那天你发了 '+a.daily[peakDay]+' 条。'+md(date)+' 发了 '+dn+' 条。'+md(peakDay)+' 的用量却是 '+md(date)+' 的 '+multiple+' 倍。',
+        entries(a.daily[peakDay])+' on the token peak, versus '+entries(dn)+' on '+date+'. The quieter day used '+multiple+'× the tokens.'))
+    }
+    make(p,'p',t('按日志时间累计，含缓存输入和模型输出。长上下文可以反复计入，不能据此估算费用或工时。','Recorded counters include cached context and output. Context can be processed repeatedly. This does not measure billing or hours worked.'))
+  }
+  if(voice.length||report.refrains?.length){
+    const part=make(root,'div',null,'verse');
+    make(part,'small','03   /   ON REPEAT');
+    make(part,'h3',t('听着耳熟吗？','Sound familiar?'));
+    const solo=report.refrains?.length?report.refrains:voice.filter(p=>p[2]>1).sort((a,b)=>b[2]-a[2]).slice(0,3).map(([w,,n])=>[w,n]);
+    if(solo.length){
+      const row=make(part,'div',null,'lines');
+      for(const [phrase,n] of solo){
+        const line=make(row,'p');
+        make(line,'b',quote(phrase));make(line,'span',t('只发这一句 × ','Whole message × ')+number(n))
+      }
+    }
+    if(voice.length){
+      make(part,'p',t('这些词各出现在多少条发言里？同一条里重复三次也只算一次。','Entries containing each phrase, counted once per entry.'));
+      const chart=make(part,'div',null,'voice');
+      for(const [phrase,n] of voice.slice(0,8)){
+        const row=make(chart,'div');
+        make(row,'span',phrase);
+        make(make(row,'div'),'i').style.width=100*n/voice[0][1]+'%';
+        make(row,'b',number(n))
+      }
+    }
+  }
+  if(a.threads){
+    const part=make(root,'div',null,'outcome');
+    make(part,'small','04   /   LAST TAKE');
+    make(part,'h3',t('聊到最后，收尾了吗？','How did the threads end?'));
+    make(part,'p',number(a.threads)+t(' 段对话',' threads')+(a.folders?'   ·   '+a.folders+t(' 个 Codex 工作目录',' Codex folders'):''));
+    const stack=make(part,'div',null,'stack'), list=make(part,'div',null,'legend');
+    stack.setAttribute('aria-hidden','true');
+    const keys=[
+      ['done',t('有交付信号','Delivery reported'),'#254ac9'],
+      ['partial',t('有交付也有缺口','Mixed results'),'#e89924'],
+      ['open',t('仍有阻碍','Blocker reported'),'#d8401f'],
+      ['stopped',t('中断或报错','Interrupted'),'#874761'],
+      ['talk',t('以问答结束','Q&A'),'#548479'],
+      ['unknown',t('结果不明','Unclear'),'#88877f']
+    ];
+    for(const [code,name,color] of keys){
+      const v=a.outcomes[code]||0;
+      if(v){
+        const chunk=make(stack,'i');
+        chunk.style.width=100*v/a.threads+'%';chunk.style.background=color
+      }
+      const label=make(list,'div');make(label,'i').style.background=color;
+      make(label,'span',name);make(label,'b',number(v))
+    }
+    make(part,'p',t('每段对话只看最后一轮。根据助手回复里的完成、受阻、待验证等措辞和中断事件粗分。没有明确结果归入「结果不明」。同一项目可能横跨多段对话，一段也可能办了好几件事。这些数字不能当作验收过的项目数。',
+      'Estimated from the last exchange per thread using delivery, blocker and interruption signals. A thread can span many tasks, and a project can have many threads. These counts cannot verify completed projects.'))
+  }
+  const foot=make(root,'button',t('挑一张分享卡 ↗','Choose a share card ↗'),'ink');
+  foot.onclick=$('share').onclick;
+  const method=$('method');
+  if(s.before)method.textContent+='\n'+t('仅统计此时刻之前的记录 · ','Entries before ')+s.before;
+  for(const [source,c] of Object.entries(s.coverage||{})){
+    method.textContent+='\n'+source+' · '+t('发现 '+c.found+' 份文件，压缩 '+(c.compressed||0)+' 份，'+(c.matched||0)+' 份含当年发言。',c.found+' files, '+(c.compressed||0)+' compressed, '+(c.matched||0)+' with in-year entries.');
+    for(const [k,name] of [['archived',t('其中归档','archived matches')],['automation',t('排除自动任务','automation excluded')],['subagent',t('排除子代理','subagents excluded')],['exec',t('排除批处理','exec excluded')],['failed',t('读取失败','failed')]]){
+      if(c[k])method.textContent+=' '+name+' × '+c[k]
+    }
+  }
+  if(a.maskedLinks)method.textContent+='\n'+t(a.maskedLinks+' 条纯链接发言仅计次数和时间。',a.maskedLinks+' link-only entries count toward activity only.');
+  if(timed)method.textContent+='\n'+t('小时统计使用 '+timed+' 条有时刻的记录。十分钟按连续的 600 秒窗口统计，右端点不含。','Hourly data uses '+timed+' timed entries. Rolling 600-second window, end excluded.');
+  if(a.metered)method.textContent+='\n'+t('Codex 按会话累计计数器的增量求和。首条或计数器重置时用单次值，没有累计数据时用可读的逐次用量。只统计本年有发言的会话。','Codex uses cumulative deltas within each thread, last usage at start/reset and per-call totals when snapshots are absent. Requires an in-year entry.');
+  if(Object.keys(s.skipped).length){
+    $('partial').hidden=false;
+    put('partial',t('这盘回放有缺口。请查看页尾「来源和统计方式」里的跳过项。','Partial coverage. See Sources & counting for skipped items.'));
+    const badge=t('部分记录','Partial');
+    $('edition').textContent+='   /   '+badge;
+    themes.forEach(row=>row[1]=badge+' · '+row[1])
+  }
+}
+if(s.activity)mix(s.activity);
 </script>
 </body>
 </html>

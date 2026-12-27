@@ -1,5 +1,8 @@
 """Local transcripts -> dated user text. No network or external dependencies."""
+import fnmatch
 import json
+from collections import Counter
+from streams import ArchiveError, MissingZstd, identify, opened, TEXT
 import os
 import re
 from datetime import datetime, timezone, timedelta
@@ -23,22 +26,67 @@ def roots(key):
         return [Path(os.environ["CODEX_HOME"]).expanduser() / d for d in ("sessions", "archived_sessions")]
     if key == "claude" and os.environ.get("CLAUDE_CONFIG_DIR"):
         return [Path(os.environ["CLAUDE_CONFIG_DIR"]).expanduser() / "projects"]
+    for agent, variable, folder in (("copilot", "COPILOT_HOME", "session-state"),
+                                    ("openclaw", "OPENCLAW_STATE_DIR", "agents"),
+                                    ("pi", "PI_CODING_AGENT_DIR", "sessions")):
+        if agent == key and os.environ.get(variable):
+            return [Path(os.environ[variable]).expanduser() / folder]
     return [Path.home() / part for part in SOURCES[key][1]]
 
 
-def files(key, base):
+def files(key, base, warnings, include_deleted=False):
     if base.is_symlink():
+        warnings["symlink"] += 1
         return
     if base.is_file():
+        if identify(base)[2] and not include_deleted:
+            warnings["deleted_opt_in"] += 1
+            return
         yield base
         return
-    for pat in SOURCES[key][2]:
-        for path in base.glob(pat):
-            if (path.is_file() and not path.is_symlink() and
-                    not any(s.startswith(".") or s in ("subagents", "node_modules")
-                            for s in path.relative_to(base).parts)
-                    and path.resolve().is_relative_to(base.resolve())):
-                yield path
+    if not base.is_dir():
+        return
+
+    def problem(_):
+        warnings["unreadable"] += 1
+
+    # Walk once. Match the inner transcript name, after dropping rotation and
+    # compression suffixes. Keep the project/file scope of each adapter.
+    for directory, children, names in os.walk(base, onerror=problem, followlinks=False):
+        here = Path(directory)
+        parts = here.relative_to(base).parts
+        children[:] = sorted(n for n in children
+                             if not n.startswith(".") and n not in ("node_modules", "subagents")
+                             and not (here/n).is_symlink())
+        if key == "openclaw" and "openclaw-agent.sqlite" in names:
+            warnings["openclaw_sqlite"] += 1
+        for filename in sorted(names):
+            path = here / filename
+            if filename.startswith(".") or not path.is_file() or path.is_symlink():
+                continue
+            inner, _, deleted = identify(path)
+            ext = Path(inner).suffix.lower()
+            if ext not in TEXT:
+                if re.search(r"\.(?:jsonl|ndjson|json|txt|md)\.[^.]+$", inner, re.I) and not inner.endswith(".lock"):
+                    warnings["unknown_suffix"] += 1
+                continue
+            if not any(fnmatch.fnmatchcase(inner.lower(), pat.rsplit("/", 1)[-1])
+                       for pat in SOURCES[key][2]):
+                continue
+            if key == "claude" and len(parts) != 1:
+                continue
+            if key == "cursor" and parts[1:2] != ("agent-transcripts",):
+                continue
+            if key == "gemini" and parts[1:] != ("chats",):
+                continue
+            if key == "copilot" and len(parts) != 1:
+                continue
+            if key == "openclaw" and parts[1:] != ("sessions",):
+                continue
+            if deleted and not include_deleted:
+                warnings["deleted_opt_in"] += 1
+                continue
+            yield path
 
 
 def zone(name):
@@ -62,6 +110,8 @@ def when(value, tz):
         return datetime.fromtimestamp(value / 1000 if value > 1e11 else value, timezone.utc).astimezone(tz)
     if not isinstance(value, str) or len(value) < 10:
         raise ValueError("missing time")
+    # Python 3.9 only accepts three or six fractional digits.
+    value = re.sub(r"(\d\d:\d\d:\d\d)\.(\d+)", lambda m: m[1]+"."+(m[2]+"000000")[:6], value)
     day = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if not day.tzinfo:
         day = day.replace(tzinfo=tz)
@@ -72,7 +122,7 @@ def content(data):
     if isinstance(data, str):
         return data
     if isinstance(data, dict):
-        if data.get("type") not in (None, "text", "input_text") or data.get("synthetic") or data.get("ignored"):
+        if data.get("type") not in (None, "text", "input_text", "output_text") or data.get("synthetic") or data.get("ignored"):
             return ""
         return content(data.get("text") or data.get("parts"))
     if isinstance(data, list):
@@ -131,22 +181,34 @@ def extract(obj, key):
 
 
 def lines(handle, warnings):
+    # A large tool result or embedded image should not hide later messages.
     while True:
         data = handle.readline(8 * MiB)
         if not data:
             return
-        if not data.endswith(b"\n") and len(data) == 8 * MiB:
-            while data and not data.endswith(b"\n"):
-                data = handle.readline(8 * MiB)
-            warnings["oversize"] += 1
-            continue
+        if len(data) == 8 * MiB and not data.endswith(b"\n"):
+            # Skip oversized non-message Codex records without materializing
+            # the base64 payload. Preserve large user turns up to 128 MiB.
+            irrelevant = re.match(
+                rb'^\s*\{\s*"timestamp"\s*:\s*"[^"]+"\s*,\s*"type"\s*:\s*"response_item"'
+                rb'\s*,\s*"payload"\s*:\s*\{\s*"type"\s*:\s*"(?:function_call_output|custom_tool_call_output|reasoning)"',
+                data[:512])
+            if irrelevant:
+                while data and not data.endswith(b"\n"):
+                    data = handle.readline(MiB)
+                continue
+            data += handle.readline(120 * MiB)
+            if len(data) == 128 * MiB and not data.endswith(b"\n"):
+                while data and not data.endswith(b"\n"):
+                    data = handle.readline(MiB)
+                warnings["oversize"] += 1
+                continue
         if data.strip():
             yield data.decode("utf-8-sig", errors="replace").strip()
 
 
 def objects(path, warnings):
-    with path.open("rb") as handle:
-        ext = path.suffix.lower()
+    with opened(path) as (handle, ext):
         if ext in (".txt", ".md"):
             for line in lines(handle, warnings):
                 match = re.match(r"^(?:[-*] )?(\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?(?:Z|[-+]\d\d:\d\d)?)?)\s+(.+)", line)
@@ -155,10 +217,11 @@ def objects(path, warnings):
                 elif line == "user:":
                     warnings["undated"] += 1
         elif ext == ".json":
-            if path.stat().st_size > 128 * MiB:
+            data = handle.read(128 * MiB + 1)
+            if len(data) > 128 * MiB:
                 warnings["oversize"] += 1
                 return
-            yield from unpack(json.load(handle))
+            yield from unpack(json.loads(data))
         elif ext in (".jsonl", ".ndjson"):
             for line in lines(handle, warnings):
                 try:
@@ -176,13 +239,16 @@ SENSITIVE = re.compile(
     r"\+?\d[\d ()-]{7,}\d|[\w-]{32,}", re.ASCII)
 CONTEXT = re.compile(r"^\s*(?:# AGENTS\.md|<environment_context|<permissions|<system|<task-notification|"
                      r"<local-command|<command-name|<user_instructions|<turn_aborted|<skill|<subagent|"
-                     r"<INSTRUCTIONS>|This session is being continued|You are (?:ChatGPT|Codex)|"
+                     r"<(?:codex_internal_context|heartbeat|goal_context|recommended_plugins|external_codex_apps_open_page|"
+                     r"send_user_message_question_reply|app-context|collaboration)\b|Warning: apply_patch was requested|"
+                     r"Automation(?: ID)?:|<INSTRUCTIONS>|This session is being continued|You are (?:ChatGPT|Codex)|"
                      r"### Available skills|## My request for Codex:\s*$)", re.I)
 
 
 def clean(raw):
     if not raw or "PRIVATE KEY-----" in raw or "-----BEGIN " in raw:
         return ""
+    raw = re.sub(r"(?s)^\s*<(in-app-browser-context|environment_context|app-context)>.*?</\1>\s*", "", raw)
     query = re.search(r"<user_query>(.*?)</user_query>", raw, re.S)
     raw = query.group(1) if query else raw.split("## My request for Codex:")[-1]
     if CONTEXT.match(raw):
@@ -190,43 +256,168 @@ def clean(raw):
     raw = re.sub(r"\x60{3}.*?(?:\x60{3}|$)", " […] ", raw, flags=re.S)
     raw = re.sub(r"[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069\ud800-\udfff]", "", raw)
     raw = " ".join(raw.split())[:4096]
+    raw = re.sub(r"(?i)(?:api[_ -]?key|password|token|密钥|密码|账号|凭证)\s*(?:[:=：]|为|是)\s*\S+", "[…]", raw)
+    has_link = bool(re.search(r"https?://", raw, re.I))
     raw = SENSITIVE.sub("[…]", raw)
+    if has_link and not re.search(r"\w", raw):
+        return "[…]"  # count a link-only turn, never quote its URL
     if not re.search(r"\w", raw):
         return ""
     return raw[:219] + "…" if len(raw) > 220 else raw
 
 
-def read(path, key, yr, tz, warnings):
-    turns, shadow = [], []
-    events = False
-    try:
-        for obj in objects(path, warnings):
-            try:
-                pulled = extract(obj, key)
-                if not pulled:
+def final_text(obj):
+    """Inspect only final replies or explicit interruptions, never tool output."""
+    kind = obj.get("type")
+    p = obj.get("payload") or {}
+    if any(obj.get(field) for field in ("isMeta", "isSidechain", "isSynthetic", "isCompactSummary")):
+        return
+    if kind == "event_msg":
+        if p.get("type") in ("turn_aborted", "task_failed"):
+            return "stopped", ""
+        if p.get("type") == "task_complete" and p.get("last_agent_message"):
+            return "reply", content(p["last_agent_message"])
+    elif kind == "response_item":
+        if p.get("role") == "assistant" and p.get("phase") not in ("commentary", "analysis"):
+            return "reply", content(p.get("content"))
+    elif kind == "assistant.message":
+        return "reply", content((obj.get("data") or {}).get("content"))
+    elif kind in ("assistant", "gemini", "message", None):
+        msg = obj.get("message")
+        msg = msg if isinstance(msg, dict) else obj
+        if (msg.get("role") or obj.get("role") or kind) in ("assistant", "gemini"):
+            if msg.get("stopReason") in ("error", "aborted"):
+                return "stopped", ""
+            blocks = msg.get("content")
+            if msg.get("tool_calls") or msg.get("stop_reason") in ("tool_use", "tool_calls"):
+                return
+            if isinstance(blocks, list) and any(isinstance(c, dict) and c.get("type") in
+                                                ("tool_use", "toolCall", "functionCall") for c in blocks):
+                return
+            return "reply", content(blocks)
+
+
+def parse(path, key, yr, tz, warnings, end=None):
+    turns, shadows, events = [], [], set()
+    # Logical session keys never cross the serialization boundary.
+    inner, _, _ = identify(path)
+    info = dict(sid=(key, path.parent, inner), folder=None, reply=None, usage={}, origin=key)
+    previous, prev_cache = None, None
+    excluded = None
+    for obj in objects(path, warnings):
+        if excluded:
+            continue
+        try:
+            kind = obj.get("type")
+            if kind == "session_meta":
+                meta = obj.get("payload") or {}
+                source = meta.get("source")
+                if (meta.get("thread_source") == "subagent" or meta.get("agent_path") or
+                        isinstance(source, dict) and "subagent" in source):
+                    excluded = "subagent"
+                elif source == "exec":
+                    excluded = "exec"
+                if meta.get("id") or meta.get("session_id"):
+                    info["sid"] = key, str(meta.get("id") or meta.get("session_id"))
+                info["folder"] = meta.get("cwd") if isinstance(meta.get("cwd"), str) else None
+                continue
+            if kind == "session" and obj.get("id"):
+                info["sid"] = key, str(obj["id"])
+            if kind == "event_msg" and (obj.get("payload") or {}).get("type") == "token_count":
+                # Repeated snapshots are common. Never sum the cumulative counters
+                # or count a simultaneous token_usage_record a second time.
+                numbers = obj["payload"].get("info") or {}
+                cumulative = numbers.get("total_token_usage") or {}
+                latest = numbers.get("last_token_usage") or {}
+                total, cache = cumulative.get("total_tokens"), cumulative.get("cached_input_tokens")
+                if not isinstance(total, int) or total < 0:
                     continue
-                stamp, raw, tag = pulled
-                if tag == "event":
-                    events = True
-                if tag == "shadow" and events:
-                    continue
-                if not raw:
-                    continue
-                try:
+                if previous is not None and total >= previous:
+                    change = total - previous
+                    hits = cache - prev_cache if isinstance(cache, int) and isinstance(prev_cache, int) else None
+                else:
+                    change, hits = latest.get("total_tokens"), latest.get("cached_input_tokens")
+                previous, prev_cache = total, cache
+                if isinstance(change, int) and 0 < change <= total:
+                    dt = when(obj["timestamp"], tz)
+                    if dt.year == yr and (end is None or dt < end):
+                        info["usage"][dt.isoformat(), total] = change, hits
+                continue
+            if kind == "token_usage_record":
+                payload = obj.get("payload") or {}
+                usage = (payload.get("usage") or {}).get("total_tokens")
+                uid = payload.get("response_id") or obj.get("timestamp")
+                if isinstance(usage, int) and usage > 0 and uid:
+                    dt = when(obj["timestamp"], tz)
+                    if dt.year == yr and (end is None or dt < end):
+                        hits = payload["usage"].get("cached_input_tokens")
+                        info.setdefault("per_call", {})[str(uid)] = (dt.isoformat(), (usage, hits))
+                continue
+            pulled = extract(obj, key)
+            if not pulled:
+                result = final_text(obj)
+                if result and (result[1] or result[0] == "stopped"):
+                    stamp = obj.get("timestamp") or obj.get("date") or (obj.get("message") or {}).get("timestamp")
+                    if not stamp:
+                        continue
                     dt = when(stamp, tz)
-                except (ValueError, OverflowError, OSError):
-                    warnings["undated"] += 1
-                    continue
-                if dt.year != yr:
-                    continue
-                excerpt = clean(raw)
-                if excerpt:
-                    date = dt.date().isoformat() if len(str(stamp)) == 10 and "-" in str(stamp) else dt.isoformat()
-                    (shadow if tag == "shadow" else turns).append((date, excerpt))
-            except (AttributeError, TypeError, ValueError, RecursionError):
-                warnings["malformed"] += 1
+                    if dt.year == yr and (end is None or dt < end):
+                        info["reply"] = (dt.isoformat(), result[0], result[1][:6000])
+                continue
+            stamp, raw, tag = pulled
+            if not raw:
+                continue
+            if raw.lstrip().startswith(("Automation:", "Automation ID:")) and not turns and not shadows:
+                excluded = "automation"
+                continue
+            try:
+                dt = when(stamp, tz)
+            except (ValueError, OverflowError, OSError):
+                warnings["undated"] += 1
+                continue
+            if dt.year != yr or end is not None and dt >= end:
+                continue
+            excerpt = clean(raw)
+            if not excerpt:
+                continue
+            date = dt.date().isoformat() if len(str(stamp)) == 10 and "-" in str(stamp) else dt.isoformat()
+            if tag == "shadow":
+                shadows.append((date, excerpt))
+            else:
+                if tag == "event":
+                    events.add(excerpt)
+                turns.append((date, excerpt))
+        except (AttributeError, TypeError, ValueError, RecursionError, KeyError, OverflowError, OSError):
+            warnings["malformed"] += 1
+    if excluded:
+        return [], {"exclude": excluded}
+    # Some writers switch formats within a session. Match redundant messages
+    # locally so a single event does not erase all shadow-only history.
+    if events:
+        from collections import defaultdict
+        times = defaultdict(list)
+        for date, text in turns:
+            if text in events:
+                times[text].append(datetime.fromisoformat(date).timestamp())
+        shadows = [(d, t) for d, t in shadows if not any(
+            abs(datetime.fromisoformat(d).timestamp() - stamp) <= 10 for stamp in times.get(t, ()))]
+    if not info["usage"]:
+        info["usage"] = {(ts, uid): n for uid, (ts, n) in info.get("per_call", {}).items()}
+    return turns + shadows, info
+
+
+def read(path, key, yr, tz, warnings, end=None):
+    try:
+        local = Counter()
+        result = parse(path, key, yr, tz, local, end)
+        warnings.update(local)
+        return result
+    except MissingZstd:
+        warnings["missing_zstd"] += 1
+    except ArchiveError:
+        warnings["damaged_archive"] += 1
     except (ValueError, TypeError, AttributeError, RecursionError):
         warnings["malformed"] += 1
     except OSError:
         warnings["unreadable"] += 1
-    return turns if events else turns + shadow
+    return [], {"exclude": "failed"}

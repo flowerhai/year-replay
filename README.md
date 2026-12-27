@@ -10,9 +10,16 @@ Year Replay 把这一年和 AI 的对话做成一盘能翻面的磁带。点开�
 
 [![虚构示例，煮个蛋，改了一年。Year Replay 交互回放首页](docs/cover.jpg)](https://flowerhai.github.io/year-replay/)
 
+## 先猜，再翻到 B 面
+
+- 你最爱几点找 AI？哪一句话原封不动发了好几次？回放会拿你的记录出几道题。只有一个答案领先时才出题。
+- 日历可以切换发言、对话和有记录的 Codex 用量。点进某一天，能跳到当天入选的故事。再看一眼发言最密的十分钟、最长连击、隔了多久才又聊起同一段对话。
+- 有原生会话时，会按最后一轮回复粗分交付、部分交付、受阻、中断、问答和结果不明。一个项目可以聊很多次，次数不能当成验收过的项目数。
+- 分享时能自己挑主题。完整故事和逐字复读的私人原话留在本地回放，卡片只从统计和固定词表里挑内容。私人标题由你勾选加入。
+
 ## 装进你的 AI 工具
 
-在项目目录运行下面的命令，选择要使用的工具。安装器需要可用的 Node.js 和 npx。生成器只用 Python 3.9+ 标准库。
+在项目目录运行下面的命令，选择要使用的工具。安装器需要可用的 Node.js 和 npx。脚本需要 Python 3.9+。如果历史里有 `.zst`，还需要下面列出的一种解压方式。
 
 ```sh
 npx skills add flowerhai/year-replay --skill year-replay
@@ -24,7 +31,7 @@ npx skills add flowerhai/year-replay --skill year-replay
 
 Claude Code 可试 `/year-replay`。其他支持 Agent Skills 的工具可以直接点名技能。没有技能入口但能读文件、执行命令的助手，可以让它跟随 [SKILL.md](skills/year-replay/SKILL.md)。
 
-**只想体验一下？** 打开 [make.html](https://flowerhai.github.io/year-replay/make.html)，在浏览器中打开，点「填入虚构样例」，再下载回放。重新打开制作器，贴自己的几条回忆就能做一盘。每行用 `YYYY-MM-DD` 开头。制作器不会读取磁盘历史。可以只用原文，也可以用页面内的提示让你惯用的 AI 写故事。
+**只想体验一下？** 打开 [make.html](https://flowerhai.github.io/year-replay/make.html)，在浏览器中打开，点「填入虚构样例」，再下载回放。重新打开制作器，贴自己的几条回忆就能做一盘。每行用 `YYYY-MM-DD` 开头，也可以写 `2026-02-10 07:03 今天又把蛋煮老了。` 只有日期的行只参与按天统计。制作器不会读取磁盘历史。可以只用原文，也可以用页面内的提示让你惯用的 AI 写故事。
 
 ## 它能读到什么
 
@@ -40,6 +47,12 @@ Claude Code 可试 `/year-replay`。其他支持 Agent Skills 的工具可以直
 
 [格式、路径和限制](skills/year-replay/references/inputs.md) · [故事写作和引用规则](skills/year-replay/references/story.md) · [Agent Skills 规范](https://agentskills.io/specification) · [安装器](https://github.com/vercel-labs/skills)
 
+### 别漏了压缩记录
+
+七个本地读取器和文件导入都识别 `.zst`、`.zstd`、`.gz`、`.gzip`、`.xz`、`.bz2`。支持带重置、备份和数字后缀的 JSONL。已删除的 OpenClaw 存档默认排除。ZIP 请先取出需要的会话文件。
+
+运行下方 `discover` 检查 Zstandard 支持。可用自带 `compression.zstd` 的 Python 3.14+、装有 `backports.zstd` 的 Python 环境，或 PATH 上的 `zstd` 命令。缺少解压支持、文件损坏或超过大小上限时，默认停止并给出提示。确实只想看能读的部分，再加 `--allow-partial`。回放底部会显示文件数、压缩数、命中数和跳过项。
+
 ## 哪些内容会离开电脑
 
 - 本地脚本不发网络请求，生成的 HTML 不需要服务器。故事模式会把筛选后的摘录交给你正在使用的模型，该模型可能在云端运行。正则遮盖不能保证去掉人名、密钥或机密。请仅选择允许使用的材料。
@@ -49,13 +62,13 @@ Claude Code 可试 `/year-replay`。其他支持 Agent Skills 的工具可以直
 
 ## English
 
-Turn your AI conversations into a private, offline HTML mixtape. Side A plays back specific stories with dated excerpts. Side B shows your activity and phrases on repeat. Export a separate 1600 × 1000 PNG to share. The example above is fictional.
+Turn your AI conversations into a private, offline HTML mixtape. Side A plays back specific stories with dated excerpts. Side B quizzes you, then reveals your most active hours, days, bursts and repeated phrases. Native threads also get tentative outcome counts. Codex counters include cached input and do not estimate billing or work time. Export a separate 1600 × 1000 PNG to share. The example above is fictional.
 
 Install with `npx skills add flowerhai/year-replay --skill year-replay`, then try this request.
 
 > Use year-replay to make an English recap of this year's Claude Code and Codex chats. Look for a tiny request that kept getting bigger. You may read masked excerpts. Give me the HTML file.
 
-Requires Python 3.9+ for the skill runner. No third-party Python packages or extra API key. [Open the portable maker](https://flowerhai.github.io/year-replay/make.html) for any browser with JavaScript, including setups without Python. Select English, add dated lines and download the HTML. For an offline copy of the maker, use the download button in the [demo](https://flowerhai.github.io/year-replay/) or open make.html in the repository ZIP. For an authored story, the optional section accepts JSON from your preferred AI.
+Requires Python 3.9+ for the skill runner. No extra API key is needed. All seven native readers and imports support gzip, bzip2, xz and Zstandard. For `.zst` or `.zstd`, use Python 3.14+ with `compression.zstd`, `backports.zstd` or the `zstd` CLI. Unreadable archives stop collection unless you explicitly request a marked partial report with `--allow-partial`. [Open the portable maker](https://flowerhai.github.io/year-replay/make.html) for any browser with JavaScript, including setups without Python. Select English, add dated lines and download the HTML. For an offline copy of the maker, use the download button in the [demo](https://flowerhai.github.io/year-replay/) or open make.html in the repository ZIP. For an authored story, the optional section accepts JSON from your preferred AI.
 
 Installation does not guarantee access to chat history. See [supported formats and limits](skills/year-replay/references/inputs.md). Story mode uses your current agent, which may process excerpts remotely. Redaction is best effort. Keep the HTML and working files private. The default card uses aggregate data and a fixed phrase list. Always check the preview.
 
@@ -86,4 +99,4 @@ node tests/browser.cjs examples/replay.html .replay/check
 node tests/portable.cjs .replay/portable
 ```
 
-Tests use synthetic fixtures, including missing dates, mixed sources, duplicate Codex records, year boundaries, malicious markup and offline downloads. They do not exercise every client version or read your history. Please use fictional or redacted fixtures in bug reports.
+Tests use synthetic fixtures, including compressed and damaged archives, counter resets, repeated phrases, outcome signals, missing dates, mixed sources, duplicate Codex records, year boundaries, malicious markup and offline downloads. They do not exercise every client version or read your history. Please use fictional or redacted fixtures in bug reports.

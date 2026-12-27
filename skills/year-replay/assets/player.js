@@ -58,7 +58,7 @@ if(echoes.length){
   put('fact',t('在 '+number(n)+' 条记录里读到了它。'+(echoes.length>1?'还有'+echoes.slice(1).map(([p,v])=>'「'+p+'」'+number(v)+' 条').join('、')+'。':''),
     'Found in '+number(n)+' entries.'+(echoes.length>1?' Also in rotation: '+echoes.slice(1).map(([p,v])=>'“'+p+'” × '+v).join(', ')+'.':'')));
   heading=zh?[n+' 条里都有',quote]:['On repeat:',quote];
-  tag=t('同一条记录里出现多次也只算一条。',n+' entries with this phrase.')
+  tag=t('每条发言只算一次。',n+' entries with this phrase.')
 }else{
   put('pname',t('记忆切片  /  MIX','IN THE MIX'));
   put('echo',t(days+' 天',days+(days===1?' day':' days')));
@@ -94,12 +94,12 @@ $('flip').onclick=()=>{
 function play(idx){
   current=idx;
   let item=tracks[idx];
-  put('which','TRACK '+pad(idx+1)+'   /   '+item.quotes[0].date.replaceAll('-','.'));
+  put('which','TRACK '+pad(idx+1)+'   /   '+item.quotes[0].date.replaceAll('-','.')+(item.quotes[0].time?'  '+item.quotes[0].time:''));
   put('name',item.title);put('body',item.body);$('notes').open=false;$('notes').hidden=raw;
   $('quotes').replaceChildren();
   item.quotes.forEach(q=>{
     const block=make($('quotes'),'blockquote');
-    make(block,'small',q.date+'   /   '+q.source);
+    make(block,'small',q.date+(q.time?' '+q.time:'')+'   /   '+q.source);
     make(block,'div',q.text)
   });
   $('progress').replaceChildren();
@@ -123,21 +123,30 @@ $('next').onclick=()=>{
   play(current+1);
   if($('stories').getBoundingClientRect().top<0)$('stories').scrollIntoView()
 };
+const themes=[];
+function addTheme(name,lines,caption){
+  make($('flavor'),'option',name).value=String(themes.length);
+  themes.push([lines,caption])
+}
+addTheme(t('年度封面','Annual mix'),heading,tag);
+$('flavor').onchange=refresh;
 function refresh(){
   const custom=$('reveal').checked;
-  const lines=custom?title:heading;
-  const note=custom?t('年度选集  /  '+tracks.length+' 段回忆','Personal mix  /  '+tracks.length+' tracks'):tag;
+  $('flavor').disabled=custom;
+  const [pick,detail]=themes[$('flavor').selectedIndex]||themes[0];
+  const lines=custom?title:pick;
+  const note=custom?(!$('partial').hidden?t('部分记录 · ','Partial · '):'')+t('年度选集  /  '+tracks.length+' 段回忆','Personal mix  /  '+tracks.length+' tracks'):detail;
   drawCard($('card'),{year,count,days,heading:lines,tag:note,zh,demo});
   $('card').setAttribute('aria-label',lines.join(' ')+'. '+note);
   put('warning',custom?t('标题已加入。请检查人名、公司名和敏感细节。','Title included. Check for names and private details.'):
     t('仅包含统计、固定短语和项目地址。请只发卡片，完整 HTML 含私人摘录。','Only stats, preset phrases and the project URL. Keep the HTML private.'));
   $('caption').value=(demo?t('【虚构样例】','[Fictional demo] '):'')+lines.join(zh?'':' ')+
-    t('\n这是我的 '+year+' AI 年度回放。你的磁带里录了什么？','\nMy '+year+' with AI. What’s on your tape?')+
+    (custom?'':'\n'+note)+t('\n我的 '+year+' AI 年度回放。换你猜猜，自己最常对 AI 说什么？','\nMy '+year+' with AI. What do you say on repeat?')+
     '\nhttps://github.com/flowerhai/year-replay';
   $('caption').hidden=true;put('status','')
 }
 $('share').onclick=$('share2').onclick=()=>{
-  $('reveal').checked=false;refresh();$('dialog').showModal()
+  $('reveal').checked=false;$('flavor').selectedIndex=Number($('flavor').dataset.favorite||0);refresh();$('dialog').showModal()
 };
 $('close').onclick=()=>$('dialog').close();
 $('reveal').onchange=refresh;
